@@ -1,0 +1,2380 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "sserr CloudFormation Template",
+  "Parameters": {
+    "Environment": {
+      "Type": "String"
+    },
+
+    "VPCid": {
+      "Type": "String"
+    },
+
+    "VPCSubnetACIDRBlock": {
+      "Type": "String"
+    },
+
+    "VPCSubnetBCIDRBlock": {
+      "Type": "String"
+    },
+
+    "LambdaS3DataObjectCreator31": {
+      "Type": "String"
+    },
+
+    "LambdaS3RulesEngine31": {
+      "Type": "String"
+    },
+
+    "LambdaS3ReportGenerator31": {
+      "Type": "String"
+    },
+
+    "LambdaS3SearchProvider31": {
+      "Type": "String"
+    },
+
+    "LambdaS3Admin31": {
+      "Type": "String"
+    },
+
+    "DatabaseInstanceClass": {
+      "Type": "String"
+    },
+
+    "DatabaseAllocatedStorage": {
+      "Type": "String"
+    },
+
+    "DatabaseVersion": {
+      "Type": "String"
+    },
+
+    "StaticAssetsS3BucketAccessKey": {
+      "Type": "String",
+      "NoEcho": true
+    },
+
+    "StaticAssetsS3BucketSecretKey": {
+      "Type": "String",
+      "NoEcho": true
+    },
+
+    "S3HtmlBucket": {
+      "Type": "String"
+    },
+
+    "S3LogBucket": {
+      "Type": "String"
+    },
+
+    "CognitoClientId": {
+      "Type": "String"
+    },
+
+    "CognitoUserPoolId": {
+      "Type": "String"
+    },
+
+    "CognitoIdentityPoolId": {
+      "Type": "String"
+    },
+
+    "UseExternalCognitoPool": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [ "true", "false" ],
+      "Description": "true: the user pool and app client live outside this stack; CognitoUserPoolId and CognitoClientId are used as given"
+    },
+
+    "ReportsUrl": {
+      "Type": "String"
+    },
+
+    "ReportsUser": {
+      "Type": "String"
+    },
+
+    "ReportsPass": {
+      "Type": "String"
+    },
+
+    "ReportsWID": {
+      "Type": "String"
+    },
+
+    "ReportsGuidanceId": {
+      "Type": "String"
+    },
+
+    "ReportsRundownId": {
+      "Type": "String"
+    },
+
+    "ReportsMusicCueBySegmentId": {
+      "Type": "String"
+    },
+
+    "ReportsMusicCueBySegmentNoMusiciansId": {
+      "Type": "String"
+    },
+
+    "ReportsMusicCueByEpisodeId": {
+      "Type": "String"
+    },
+
+    "ReportsMusicCueByEpisodeNoMusiciansId": {
+      "Type": "String"
+    },
+
+    "HostedZoneId": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Route 53 hosted zone for the custom domains. Leave empty to skip all custom domain resources."
+    },
+
+    "AppDomainName": {
+      "Type": "String",
+      "Default": "",
+      "Description": "e.g. uat.risetime.sesamedigital.net"
+    },
+
+    "ApiDomainName": {
+      "Type": "String",
+      "Default": "",
+      "Description": "e.g. uat-api.risetime.sesamedigital.net"
+    },
+
+    "AuthDomainName": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Cognito hosted UI domain, e.g. auth.uat.risetime.sesamedigital.net"
+    }
+  },
+  "Conditions": {
+    "CreateCognitoPool": { "Fn::Equals": [ { "Ref": "UseExternalCognitoPool" }, "false" ] },
+    "UseCustomDomains": { "Fn::Not": [ { "Fn::Equals": [ { "Ref": "HostedZoneId" }, "" ] } ] }
+  },
+  "Resources": {
+    "ReportJobQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": { "Fn::Sub": "sserr-${Environment}_ReportGenerator31-jobs" },
+        "VisibilityTimeout": 900
+      }
+    },
+    "ReportJobQueuePolicy": {
+      "Type": "AWS::SQS::QueuePolicy",
+      "Properties": {
+        "Queues": [ { "Ref": "ReportJobQueue" } ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AllowLambdaReceive",
+              "Effect": "Allow",
+              "Principal": { "AWS": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] } },
+              "Action": [
+                "sqs:ReceiveMessage",
+                "sqs:DeleteMessage",
+                "sqs:GetQueueAttributes",
+                "sqs:ChangeMessageVisibility"
+              ],
+              "Resource": { "Fn::GetAtt": [ "ReportJobQueue", "Arn" ] }
+            }
+          ]
+        }
+      }
+    },
+    "S3AssetsBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "LoggingConfiguration": {
+          "DestinationBucketName": { "Ref": "S3LogBucket" },
+          "LogFilePrefix": { "Fn::Sub": "/${Environment}/AssetsBucket" }
+        }
+      }
+    },
+
+    "sserrSubnetA": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": { "Ref": "VPCid" },
+        "CidrBlock": { "Ref": "VPCSubnetACIDRBlock" },
+        "AvailabilityZone": "us-east-1a"
+      }
+    },
+
+    "sserrSubnetB": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": { "Ref": "VPCid" },
+        "CidrBlock": { "Ref": "VPCSubnetBCIDRBlock" },
+        "AvailabilityZone": "us-east-1b"
+      }
+    },
+
+
+    "HtmlBucketAccessRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": [ "apigateway.amazonaws.com" ] },
+              "Action": [ "sts:AssumeRole" ]
+            }
+          ]
+        },
+        "Path": "/",
+        "Policies": [
+          {
+            "PolicyName": "root",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [ "s3:ListBucket" ],
+                  "Resource": [ { "Fn::Sub": "arn:aws:s3:::${S3HtmlBucket}" } ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:PutObjectAcl",
+                    "s3:GetObject",
+                    "s3:DeleteObject"
+                  ],
+                  "Resource": [ { "Fn::Sub": "arn:aws:s3:::${S3HtmlBucket}/*" } ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+
+
+    "LambdaExecutionRole": {
+      "DependsOn": [ "RDSConnectionStringSecret" ],
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": [ "lambda.amazonaws.com" ] },
+              "Action": [ "sts:AssumeRole" ]
+            },
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": [ "apigateway.amazonaws.com" ] },
+              "Action": [ "sts:AssumeRole" ]
+            },
+            {
+              "Effect": "Allow",
+              "Principal": { "Service": [ "codepipeline.amazonaws.com" ] },
+              "Action": [ "sts:AssumeRole" ]
+            }
+          ]
+        },
+        "ManagedPolicyArns": [ "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole", "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole" ],
+        "Path": "/",
+        "Policies": [
+          {
+            "PolicyName": "root",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "lambda:InvokeFunction",
+                    "lambda:ListFunctions",
+                    "lambda:GetFunctionConfiguration",
+                    "codepipeline:PutJobSuccessResult",
+                    "codepipeline:PutJobFailureResult",
+                    "iam:PassRole"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [ "s3:ListBucket" ],
+                  "Resource": [ { "Fn::Sub": "arn:aws:s3:::${S3HtmlBucket}" } ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:PutObjectAcl",
+                    "s3:GetObject",
+                    "s3:DeleteObject"
+                  ],
+                  "Resource": [ { "Fn::Sub": "arn:aws:s3:::${S3HtmlBucket}/*" } ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [ "s3:ListBucket" ],
+                  "Resource": [ { "Fn::Sub": "arn:aws:s3:::${S3AssetsBucket}" } ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:PutObjectAcl",
+                    "s3:GetObject",
+                    "s3:DeleteObject"
+                  ],
+                  "Resource": [ { "Fn::Sub": "arn:aws:s3:::${S3AssetsBucket}/*" } ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "secretsmanager:ListSecrets",
+                    "secretsmanager:DescribeSecret",
+                    "secretsmanager:GetSecretValue",
+                    "secretsmanager:ListSecretVersionIds"
+                  ],
+                  "Resource": [ { "Fn::Sub": "${RDSConnectionStringSecret}" } ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "sqs:SendMessage",
+                    "sqs:ReceiveMessage",
+                    "sqs:DeleteMessage",
+                    "sqs:GetQueueAttributes",
+                    "sqs:ChangeMessageVisibility"
+                  ],
+                  "Resource": { "Fn::GetAtt": [ "ReportJobQueue", "Arn" ] }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+
+
+
+
+    "cognitoUserPool": {
+      "Type": "AWS::Cognito::UserPool",
+      "Condition": "CreateCognitoPool",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "UserPoolName": { "Fn::Sub": "sserr_${Environment}_pool" },
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true
+        },
+        "UsernameAttributes": [ "email" ]
+      }
+    },
+
+
+    "authenticatedUsersGroup": {
+      "Type": "AWS::Cognito::UserPoolGroup",
+      "Condition": "CreateCognitoPool",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "GroupName": "AuthenticatedUsers",
+        "Precedence": 0,
+        "RoleArn": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "UserPoolId": { "Ref": "cognitoUserPool" }
+      }
+    },
+
+    "adminUsersGroup": {
+      "Type": "AWS::Cognito::UserPoolGroup",
+      "Condition": "CreateCognitoPool",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "GroupName": "AdministratorUsers",
+        "Precedence": 0,
+        "RoleArn": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "UserPoolId": { "Ref": "cognitoUserPool" }
+      }
+    },
+
+    "sserrAppClient": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "Condition": "CreateCognitoPool",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "ClientName": "sserr",
+        "ExplicitAuthFlows": [ "ADMIN_NO_SRP_AUTH" ],
+        "GenerateSecret": true,
+        "RefreshTokenValidity": 3650,
+        "UserPoolId": { "Ref": "cognitoUserPool" }
+      }
+    },
+
+
+    "LambdaDataObjectCreatorInvokePermission31": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [ "LambdaDataObjectCreator31" ],
+      "Properties": {
+        "FunctionName": {
+          "Ref": "LambdaDataObjectCreator31"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+
+    "LambdaSearchProviderInvokePermission31": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [ "LambdaSearchProviderAlias31" ],
+      "Properties": {
+        "FunctionName": {
+          "Ref": "LambdaSearchProviderAlias31"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+
+    "LambdaReportGeneratorInvokePermission31": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [ "LambdaReportGeneratorAlias31" ],
+      "Properties": {
+        "FunctionName": {
+          "Ref": "LambdaReportGeneratorAlias31"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+
+    "LambdaRulesEngineInvokePermission31": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [ "LambdaRulesEngineAlias31" ],
+      "Properties": {
+        "FunctionName": {
+          "Ref": "LambdaReportGeneratorAlias31"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+
+    "LambdaAdminInvokePermission31": {
+      "Type": "AWS::Lambda::Permission",
+      "DependsOn": [ "LambdaAdminAlias31" ],
+      "Properties": {
+        "FunctionName": {
+          "Ref": "LambdaAdminAlias31"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com"
+      }
+    },
+
+    "LambdaDataObjectCreatorAlias31": {
+      "Type": "AWS::Lambda::Alias",
+      "DependsOn": [ "LambdaDataObjectCreator31" ],
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaDataObjectCreator31" },
+        "FunctionVersion": "$LATEST",
+        "Name": "LambdaDataObjectCreatorAlias31"
+      }
+    },
+
+    "LambdaSearchProviderAlias31": {
+      "Type": "AWS::Lambda::Alias",
+      "DependsOn": [ "LambdaSearchProvider31" ],
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaSearchProvider31" },
+        "FunctionVersion": "$LATEST",
+        "Name": "LambdaSearchProviderAlias31"
+      }
+    },
+
+    "LambdaReportGeneratorAlias31": {
+      "Type": "AWS::Lambda::Alias",
+      "DependsOn": [ "LambdaReportGenerator31" ],
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaReportGenerator31" },
+        "FunctionVersion": "$LATEST",
+        "Name": "LambdaReportGenerator31"
+      }
+    },
+
+    "LambdaRulesEngineAlias31": {
+      "Type": "AWS::Lambda::Alias",
+      "DependsOn": [ "LambdaRulesEngine31" ],
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaRulesEngine31" },
+        "FunctionVersion": "$LATEST",
+        "Name": "LambdaRulesEngine31"
+      }
+    },
+
+    "LambdaAdminAlias31": {
+      "Type": "AWS::Lambda::Alias",
+      "DependsOn": [ "LambdaAdmin31" ],
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaAdmin31" },
+        "FunctionVersion": "$LATEST",
+        "Name": "LambdaAdmin31"
+      }
+    },
+
+    "LambdaDataObjectCreator31": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": [
+        "LambdaExecutionRole",
+        "DBInstance",
+        "RDSConnectionStringSecret",
+        "MySQLDBEC2SecurityGroup"
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": { "Ref": "S3HtmlBucket" },
+          "S3Key": { "Ref": "LambdaS3DataObjectCreator31" }
+        },
+        "Environment": {
+          "Variables": {
+            "Assets_S3BucketName": { "Ref": "S3AssetsBucket" },
+            "Assets_S3AccessKey": { "Ref": "StaticAssetsS3BucketAccessKey" },
+            "Assets_S3SecretKey": { "Ref": "StaticAssetsS3BucketSecretKey" },
+            "Database_Secretname": { "Ref": "RDSConnectionStringSecret" },
+            "Environment": { "Fn::Sub": "${Environment}" }
+          }
+        },
+        "FunctionName": { "Fn::Sub": "sserr-${Environment}_DataObjectCreator31" },
+        "Handler": "sserr.DataObjectCreator::sserr.DataObjectCreator.Handler::Execute",
+        "MemorySize": 2048,
+        "Role": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "Runtime": "dotnet10",
+        "Timeout": 900,
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            { "Fn::GetAtt": [ "MySQLDBEC2SecurityGroup", "GroupId" ] }
+          ],
+          "SubnetIds": [
+            { "Ref": "sserrSubnetA" },
+            { "Ref": "sserrSubnetB" }
+          ]
+        }
+      }
+    },
+    "LambdaSearchProvider31": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": [ "LambdaExecutionRole", "DBInstance", "MySQLDBEC2SecurityGroup", "RDSConnectionStringSecret" ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": { "Ref": "S3HtmlBucket" },
+          "S3Key": { "Ref": "LambdaS3SearchProvider31" }
+        },
+        "Environment": {
+          "Variables": {
+            "Assets_S3BucketName": { "Ref": "S3AssetsBucket" },
+            "Assets_S3AccessKey": { "Ref": "StaticAssetsS3BucketAccessKey" },
+            "Assets_S3SecretKey": { "Ref": "StaticAssetsS3BucketSecretKey" },
+            "Database_Secretname": { "Ref": "RDSConnectionStringSecret" },
+            "Environment": { "Fn::Sub": "${Environment}" }
+          }
+        },
+        "FunctionName": { "Fn::Sub": "sserr-${Environment}_SearchProvider31" },
+        "Handler": "sserr.SearchProvider::sserr.SearchProvider.Handler::Execute",
+        "MemorySize": 2048,
+        "Role": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "Runtime": "dotnet10",
+        "Timeout": 900,
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            { "Fn::GetAtt": [ "MySQLDBEC2SecurityGroup", "GroupId" ] }
+          ],
+          "SubnetIds": [
+            { "Ref": "sserrSubnetA" },
+            { "Ref": "sserrSubnetB" }
+          ]
+        }
+      }
+    },
+    "LambdaReportGenerator31": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": [
+        "LambdaExecutionRole",
+        "DBInstance",
+        "MySQLDBEC2SecurityGroup",
+        "RDSConnectionStringSecret",
+        "ReportJobQueue",
+        "ReportJobQueuePolicy"
+      ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": { "Ref": "S3HtmlBucket" },
+          "S3Key": { "Ref": "LambdaS3ReportGenerator31" }
+        },
+        "Environment": {
+          "Variables": {
+            "Assets_S3BucketName": { "Ref": "S3AssetsBucket" },
+            "Assets_S3AccessKey": { "Ref": "StaticAssetsS3BucketAccessKey" },
+            "Assets_S3SecretKey": { "Ref": "StaticAssetsS3BucketSecretKey" },
+            "Database_Secretname": { "Ref": "RDSConnectionStringSecret" },
+            "Environment": { "Fn::Sub": "${Environment}" },
+            "Reports_SQSCreateJobUrl": { "Fn::GetAtt": [ "ReportJobQueue", "QueueUrl" ] }
+          }
+        },
+        "FunctionName": { "Fn::Sub": "sserr-${Environment}_ReportGenerator31" },
+        "Handler": "sserr.ReportGenerator::sserr.ReportGenerator.DispatchHandler::HandleAsync",
+        "MemorySize": 2048,
+        "Role": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "Runtime": "dotnet10",
+        "Timeout": 900,
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            { "Fn::GetAtt": [ "MySQLDBEC2SecurityGroup", "GroupId" ] }
+          ],
+          "SubnetIds": [
+            { "Ref": "sserrSubnetA" },
+            { "Ref": "sserrSubnetB" }
+          ]
+        }
+      }
+    },
+    "SqsToLambdaMapping": {
+      "Type": "AWS::Lambda::EventSourceMapping",
+      "Properties": {
+        "BatchSize": 10,
+        "EventSourceArn": { "Fn::GetAtt": [ "ReportJobQueue", "Arn" ] },
+        "FunctionName": { "Fn::GetAtt": [ "LambdaReportGenerator31", "Arn" ] },
+        "Enabled": true
+      }
+    },
+    "LambdaRulesEngine31": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": [ "LambdaExecutionRole", "DBInstance", "MySQLDBEC2SecurityGroup", "RDSConnectionStringSecret" ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": { "Ref": "S3HtmlBucket" },
+          "S3Key": { "Ref": "LambdaS3RulesEngine31" }
+        },
+        "Environment": {
+          "Variables": {
+            "Assets_S3BucketName": { "Ref": "S3AssetsBucket" },
+            "Assets_S3AccessKey": { "Ref": "StaticAssetsS3BucketAccessKey" },
+            "Assets_S3SecretKey": { "Ref": "StaticAssetsS3BucketSecretKey" },
+            "Database_Secretname": { "Ref": "RDSConnectionStringSecret" },
+            "Environment": { "Fn::Sub": "${Environment}" }
+          }
+        },
+        "FunctionName": { "Fn::Sub": "sserr-${Environment}_RulesEngine31" },
+        "Handler": "sserr.RulesEngine::sserr.RulesEngine.Handler::Execute",
+        "MemorySize": 2048,
+        "Role": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "Runtime": "dotnet10",
+        "Timeout": 900,
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            { "Fn::GetAtt": [ "MySQLDBEC2SecurityGroup", "GroupId" ] }
+          ],
+          "SubnetIds": [
+            { "Ref": "sserrSubnetA" },
+            { "Ref": "sserrSubnetB" }
+          ]
+        }
+      }
+    },
+
+    "LambdaAdmin31": {
+      "Type": "AWS::Lambda::Function",
+      "DependsOn": [ "LambdaExecutionRole", "DBInstance", "MySQLDBEC2SecurityGroup", "RDSConnectionStringSecret" ],
+      "Properties": {
+        "Code": {
+          "S3Bucket": { "Ref": "S3HtmlBucket" },
+          "S3Key": { "Ref": "LambdaS3Admin31" }
+        },
+        "Environment": {
+          "Variables": {
+            "Assets_S3BucketName": { "Ref": "S3AssetsBucket" },
+            "Assets_S3AccessKey": { "Ref": "StaticAssetsS3BucketAccessKey" },
+            "Assets_S3SecretKey": { "Ref": "StaticAssetsS3BucketSecretKey" },
+            "Database_Secretname": { "Ref": "RDSConnectionStringSecret" },
+            "Cognito_ClientId": { "Ref": "CognitoClientId" },
+            "Cognito_UserPoolId": { "Ref": "CognitoUserPoolId" },
+            "Cognito_IdentityPoolId": { "Ref": "CognitoIdentityPoolId" },
+            "Environment": { "Fn::Sub": "${Environment}" }
+          }
+        },
+        "FunctionName": { "Fn::Sub": "sserr-${Environment}_Admin31" },
+        "Handler": "sserr.Admin::sserr.Admin.Handler::Execute",
+        "MemorySize": 2048,
+        "Role": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "Runtime": "dotnet10",
+        "Timeout": 900,
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            { "Fn::GetAtt": [ "MySQLDBEC2SecurityGroup", "GroupId" ] }
+          ],
+          "SubnetIds": [
+            { "Ref": "sserrSubnetA" },
+            { "Ref": "sserrSubnetB" }
+          ]
+        }
+      }
+    },
+
+    "MySQLDBEC2SecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Open database for access",
+        "VpcId": { "Ref": "VPCid" }
+      }
+    },
+
+    "DBSubnetGroup": {
+      "Type": "AWS::RDS::DBSubnetGroup",
+      "DependsOn": [ "sserrSubnetA", "sserrSubnetB" ],
+      "Properties": {
+        "DBSubnetGroupDescription": "DBSubnetGroup",
+        "SubnetIds": [
+          { "Ref": "sserrSubnetA" },
+          { "Ref": "sserrSubnetB" }
+        ]
+      }
+    },
+
+    "RDSConnectionStringSecret": {
+      "Type": "AWS::SecretsManager::Secret",
+      "Properties": {
+        "Description": "This is a Secrets Manager secret for an RDS DB instance",
+        "GenerateSecretString": {
+          "SecretStringTemplate": "{\"username\": \"admin\"}",
+          "GenerateStringKey": "password",
+          "PasswordLength": 16,
+          "ExcludeCharacters": "\"@/\\"
+        }
+      }
+    },
+
+    "DBInstance": {
+      "Type": "AWS::RDS::DBInstance",
+      "DependsOn": [ "MySQLDBEC2SecurityGroup", "DBSubnetGroup" ],
+      "Properties": {
+        "DBName": {
+          "Fn::Join": [
+            "",
+            [
+              "sserr_dev"
+            ]
+          ]
+        },
+        "Engine": "MySQL",
+        "DBSubnetGroupName": { "Ref": "DBSubnetGroup" },
+        "DBInstanceClass": { "Ref": "DatabaseInstanceClass" },
+        "AllocatedStorage": { "Ref": "DatabaseAllocatedStorage" },
+        "MasterUsername": {
+          "Fn::Join": [
+            "",
+            [
+              "{{resolve:secretsmanager:",
+              { "Ref": "RDSConnectionStringSecret" },
+              ":SecretString:username}}"
+            ]
+          ]
+        },
+        "MasterUserPassword": {
+          "Fn::Join": [
+            "",
+            [
+              "{{resolve:secretsmanager:",
+              { "Ref": "RDSConnectionStringSecret" },
+              ":SecretString:password}}"
+            ]
+          ]
+        },
+        "PubliclyAccessible": false,
+        "StorageEncrypted": true,
+        "VPCSecurityGroups": [ { "Fn::GetAtt": [ "MySQLDBEC2SecurityGroup", "GroupId" ] } ]
+      }
+    },
+
+    "SecretRDSInstanceAttachment": {
+      "Type": "AWS::SecretsManager::SecretTargetAttachment",
+      "Properties": {
+        "SecretId": { "Ref": "RDSConnectionStringSecret" },
+        "TargetId": { "Ref": "DBInstance" },
+        "TargetType": "AWS::RDS::DBInstance"
+      }
+    },
+
+
+    "sserrRestApi": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "DependsOn": [
+        "LambdaDataObjectCreatorAlias31",
+        "LambdaSearchProviderAlias31",
+        "LambdaReportGeneratorAlias31",
+        "LambdaRulesEngineAlias31"
+      ],
+      "Properties": {
+        "Name": "sserrRestApi",
+        "EndpointConfiguration": {
+          "Types": [ "REGIONAL" ]
+        },
+        "BinaryMediaTypes": [ "image/png" ]
+      }
+    },
+
+    "sserrRestApiAuthorizer": {
+      "Type": "AWS::ApiGateway::Authorizer",
+      "DependsOn": [ "sserrRestApi", "LambdaExecutionRole" ],
+      "Properties": {
+        "AuthorizerCredentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+        "AuthorizerResultTtlInSeconds": "3600",
+        "Type": "COGNITO_USER_POOLS",
+        "IdentitySource": "method.request.header.Authorization",
+        "ProviderARNs": [ { "Fn::If": [ "CreateCognitoPool", { "Fn::GetAtt": [ "cognitoUserPool", "Arn" ] }, { "Fn::Sub": "arn:aws:cognito-idp:${AWS::Region}:${AWS::AccountId}:userpool/${CognitoUserPoolId}" } ] } ],
+        "Name": "CognitoAuthorizer",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+
+
+
+
+
+
+    "sserrRestApiPreauthResource": {
+      "DependsOn": [ "sserrRestApi" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Fn::GetAtt": [ "sserrRestApi", "RootResourceId" ] },
+        "PathPart": "preauth",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAssetsResource": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Fn::GetAtt": [ "sserrRestApi", "RootResourceId" ] },
+        "PathPart": "assets",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAuthResource": {
+      "DependsOn": [ "sserrRestApi" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Fn::GetAtt": [ "sserrRestApi", "RootResourceId" ] },
+        "PathPart": "auth",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAuthFaviconResource": {
+      "DependsOn": [ "sserrRestApiAuthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiAuthResource" },
+        "PathPart": "favicon",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAuthStylesResource": {
+      "DependsOn": [ "sserrRestApiAuthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiAuthResource" },
+        "PathPart": "styles",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAuthRuntimeResource": {
+      "DependsOn": [ "sserrRestApiAuthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiAuthResource" },
+        "PathPart": "runtime",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAuthPolyfillsResource": {
+      "DependsOn": [ "sserrRestApiAuthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiAuthResource" },
+        "PathPart": "polyfills",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiAuthMainResource": {
+      "DependsOn": [ "sserrRestApiAuthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiAuthResource" },
+        "PathPart": "main",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+
+
+
+    "sserrRestApiPreauthFaviconResource": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiPreauthResource" },
+        "PathPart": "favicon",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiPreauthStylesResource": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiPreauthResource" },
+        "PathPart": "styles",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiPreauthRuntimeResource": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiPreauthResource" },
+        "PathPart": "runtime",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiPreauthPolyfillsResource": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiPreauthResource" },
+        "PathPart": "polyfills",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiPreauthMainResource": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiPreauthResource" },
+        "PathPart": "main",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLambdahMainResource": {
+      "DependsOn": [ "sserrRestApi" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Fn::GetAtt": [ "sserrRestApi", "RootResourceId" ] },
+        "PathPart": "api",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLambdahDataObjectCreatorResource": {
+      "DependsOn": [ "sserrRestApiLambdahMainResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiLambdahMainResource" },
+        "PathPart": "dataobjectcreator",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLambdahSearchProviderResource": {
+      "DependsOn": [ "sserrRestApiLambdahMainResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiLambdahMainResource" },
+        "PathPart": "searchprovider",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLambdahReportGeneratorResource": {
+      "DependsOn": [ "sserrRestApiLambdahMainResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiLambdahMainResource" },
+        "PathPart": "reportgenerator",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLambdahRulesEngineResource": {
+      "DependsOn": [ "sserrRestApiLambdahMainResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiLambdahMainResource" },
+        "PathPart": "rulesengine",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLambdaAdminResource": {
+      "DependsOn": [ "sserrRestApiLambdahMainResource" ],
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiLambdahMainResource" },
+        "PathPart": "admin",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+
+
+    "sserrRestApiLoginResource": {
+      "Type": "AWS::ApiGateway::Resource",
+      "DependsOn": [ "sserrRestApi" ],
+      "Properties": {
+        "ParentId": { "Fn::GetAtt": [ "sserrRestApi", "RootResourceId" ] },
+        "PathPart": "login",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "sserrRestApiLoginSsoResource": {
+      "Type": "AWS::ApiGateway::Resource",
+      "DependsOn": [ "sserrRestApiLoginResource" ],
+      "Properties": {
+        "ParentId": { "Ref": "sserrRestApiLoginResource" },
+        "PathPart": "sso",
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "loginRedirectMethod": {
+      "Type": "AWS::ApiGateway::Method",
+      "DependsOn": [ "sserrRestApiLoginResource" ],
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "Type": "MOCK",
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "RequestTemplates": { "application/json": "{ \"statusCode\": 302 }" },
+          "IntegrationResponses": [
+            {
+              "StatusCode": "302",
+              "ResponseParameters": {
+                "method.response.header.Location": { "Fn::Sub": [ "'https://${AuthHost}/login?response_type=token&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/'", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ] },
+                "method.response.header.Cache-Control": "'no-store'"
+              }
+            }
+          ]
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": "302",
+            "ResponseParameters": {
+              "method.response.header.Location": false,
+              "method.response.header.Cache-Control": false
+            }
+          }
+        ],
+        "ResourceId": { "Ref": "sserrRestApiLoginResource" },
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "loginSsoRedirectMethod": {
+      "Type": "AWS::ApiGateway::Method",
+      "DependsOn": [ "sserrRestApiLoginSsoResource" ],
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "Type": "MOCK",
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "RequestTemplates": { "application/json": "{ \"statusCode\": 302 }" },
+          "IntegrationResponses": [
+            {
+              "StatusCode": "302",
+              "ResponseParameters": {
+                "method.response.header.Location": { "Fn::Sub": [ "'https://${AuthHost}/oauth2/authorize?response_type=token&identity_provider=MSAD&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/'", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ] },
+                "method.response.header.Cache-Control": "'no-store'"
+              }
+            }
+          ]
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": "302",
+            "ResponseParameters": {
+              "method.response.header.Location": false,
+              "method.response.header.Cache-Control": false
+            }
+          }
+        ],
+        "ResourceId": { "Ref": "sserrRestApiLoginSsoResource" },
+        "RestApiId": { "Ref": "sserrRestApi" }
+      }
+    },
+
+    "callbackMethod": {
+      "DependsOn": [ "sserrRestApi" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'text/html'"
+              },
+              "ResponseTemplates": { "text/html": "<!DOCTYPE html><html><head><script>var a = window.location.hash.substr(1).split(\"&\"); for( var i = 0; i < a.length; ++i ) { var b = a[i].split(\"=\"); if( b.length == 2 && b[0] == \"id_token\" ){ window.location.href = \"./preauth?id_token=\" + b[1]; break; }}</script></head><body></body></html>" },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "RequestTemplates": {
+            "application/json": "#set($context.responseOverride.header.Authorization = $input.params('id_token'))\n{ \"statusCode\": 200 }"
+          },
+          "Type": "MOCK"
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Fn::GetAtt": [ "sserrRestApi", "RootResourceId" ] },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "preauthMethod": {
+      "DependsOn": [ "sserrRestApiPreauthResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'text/html'"
+              },
+              "ResponseTemplates": {
+                "text/html": { "Fn::Sub": [ "<!doctype html>\n<html lang=\"en\">\n\n<head>\n<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" />\n<meta charset=\"utf-8\">\n<title>SserrWeb</title>\n<base href=\"/\"><script>(function(){try{var q=new URLSearchParams(location.search);var t=localStorage.getItem('id_token');if(t&&!q.get('id_token')){q.set('id_token',t);location.replace(location.pathname+'?'+q.toString());}}catch(e){}})();</script>\n\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<link rel=\"icon\" type=\"image/x-icon\" href=\"data:image/x-icon;base64,AAABAAEAEBAAAAAAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAQAQAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AADM/wAA//8AAP//AAD//wAAzP8AAMz/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAMz/AAD//wAA//8AAP//AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAMz/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AAD//wAA//8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AACZ/wAAAP8AAAD/AACZ/wAA//8AAMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AACZ/wAAAP8AAAD/AAAA/wAAAP8AAJn/AAD//wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAMz/AADM/wAAAP8AAJn/AACZ/wAAmf8AAJn/AACZ/wAAmf8AAAD/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AADM/wAAmf8AAP//AAD//wAAzP8AZv//AGb//wAAmf8AAP//AAD//wAAmf8AAMz/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AAD//wAAzP8AZv//AJn//wBm//8AZv//AACZ/wAA//8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AADM/wAA//8AAMz/AJn//wCZ//8Amf//AGb//wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAMz/AACZ/wCZ//8Amf//AJn//wBm//8AAJn/AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/mZmZ/8zMzP+ZmZn/AJn//wCZ//+ZmZn/zMzM/5mZmf8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/8zMzP//////AAAA///////MzMz/AAAA///////MzMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/zMzM///////MzMz/mZmZ///////MzMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//w==\">\n\n<link href=\"https://fonts.googleapis.com/icon?family=Material+Icons\" rel=\"stylesheet\">\n<link rel=\"stylesheet\" href=\"/dev/preauth/styles?id_token=$context.responseOverride.header.Authorization\"></head>\n\n<body>\n<app-root></app-root>\n<input type=\"hidden\" id=\"cognitoReauthenticateUrl\" value=\"https://${AuthHost}/login?response_type=token&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/\">\n<script type=\"text/javascript\" src=\"/dev/preauth/runtime?id_token=$context.responseOverride.header.Authorization\"></script><script type=\"text/javascript\" src=\"/dev/preauth/polyfills?id_token=$context.responseOverride.header.Authorization\"></script><script type=\"text/javascript\" src=\"/dev/preauth/main?id_token=$context.responseOverride.header.Authorization\"></script></body>\n\n</html>\n", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ] }
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "RequestTemplates": {
+            "application/json": "#set($context.responseOverride.header.Authorization = $input.params('id_token'))\n{ \"statusCode\": 200 }"
+          },
+          "Type": "MOCK"
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiPreauthResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "preauthFaviconMethod": {
+      "DependsOn": [ "sserrRestApiPreauthFaviconResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'image/x-icon'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "HTTP",
+          "IntegrationHttpMethod": "GET",
+          "RequestParameters": {
+            "integration.request.header.Authorization": "method.request.querystring.id_token"
+          },
+          "Uri": { "Fn::Sub": [ "https://${AppHost}/dev/auth/favicon", { "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] } } ] }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiPreauthFaviconResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "preauthStylesMethod": {
+      "DependsOn": [ "sserrRestApiPreauthStylesResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'text/css'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "HTTP",
+          "IntegrationHttpMethod": "GET",
+          "RequestParameters": {
+            "integration.request.header.Authorization": "method.request.querystring.id_token"
+          },
+          "Uri": { "Fn::Sub": [ "https://${AppHost}/dev/auth/styles", { "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] } } ] }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiPreauthStylesResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "preauthRuntimeMethod": {
+      "DependsOn": [ "sserrRestApiPreauthRuntimeResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'application/javascript'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "HTTP",
+          "IntegrationHttpMethod": "GET",
+          "RequestParameters": {
+            "integration.request.header.Authorization": "method.request.querystring.id_token"
+          },
+          "Uri": { "Fn::Sub": [ "https://${AppHost}/dev/auth/runtime", { "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] } } ] }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiPreauthRuntimeResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "preauthPolyfillsMethod": {
+      "DependsOn": [ "sserrRestApiPreauthPolyfillsResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'application/javascript'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "HTTP",
+          "IntegrationHttpMethod": "GET",
+          "RequestParameters": {
+            "integration.request.header.Authorization": "method.request.querystring.id_token"
+          },
+          "Uri": { "Fn::Sub": [ "https://${AppHost}/dev/auth/polyfills", { "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] } } ] }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiPreauthPolyfillsResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "preauthMainMethod": {
+      "DependsOn": [ "sserrRestApiPreauthMainResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'application/javascript'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "HTTP",
+          "IntegrationHttpMethod": "GET",
+          "RequestParameters": {
+            "integration.request.header.Authorization": "method.request.querystring.id_token"
+          },
+          "Uri": { "Fn::Sub": [ "https://${AppHost}/dev/auth/main", { "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] } } ] }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id_token": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiPreauthMainResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+
+    "sserrRestApiAssetsMethod": {
+      "DependsOn": [ "sserrRestApiAssetsResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "NONE",
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "integration.response.header.Content-Type"
+              },
+              "ResponseTemplates": {
+                "image/png": "{\n \"data\": \"$input.body\"\n }"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "RequestParameters": {
+            "integration.request.path.key": "method.request.querystring.key"
+          },
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "AWS",
+          "IntegrationHttpMethod": "GET",
+          "Credentials": { "Fn::GetAtt": [ "HtmlBucketAccessRole", "Arn" ] },
+          "ContentHandling": "CONVERT_TO_BINARY",
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:s3:path/${S3HtmlBucket}/assets/{key}" }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.key": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiAssetsResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+
+    "authFaviconMethod": {
+      "DependsOn": [ "sserrRestApiAuthFaviconResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'image/x-icon'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "AWS",
+          "IntegrationHttpMethod": "GET",
+          "Credentials": { "Fn::GetAtt": [ "HtmlBucketAccessRole", "Arn" ] },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:s3:path/${S3HtmlBucket}/favicon.ico" }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.header.Authorization": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiAuthFaviconResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "authStylesMethod": {
+      "DependsOn": [ "sserrRestApiAuthStylesResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'text/css'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "AWS",
+          "IntegrationHttpMethod": "GET",
+          "Credentials": { "Fn::GetAtt": [ "HtmlBucketAccessRole", "Arn" ] },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:s3:path/${S3HtmlBucket}/styles.css" }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.header.Authorization": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiAuthStylesResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "authRuntimeMethod": {
+      "DependsOn": [ "sserrRestApiAuthRuntimeResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'application/javascript'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "AWS",
+          "IntegrationHttpMethod": "GET",
+          "Credentials": { "Fn::GetAtt": [ "HtmlBucketAccessRole", "Arn" ] },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:s3:path/${S3HtmlBucket}/runtime.js" }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.header.Authorization": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiAuthRuntimeResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "authPolyfillsMethod": {
+      "DependsOn": [ "sserrRestApiAuthPolyfillsResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'application/javascript'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "AWS",
+          "IntegrationHttpMethod": "GET",
+          "Credentials": { "Fn::GetAtt": [ "HtmlBucketAccessRole", "Arn" ] },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:s3:path/${S3HtmlBucket}/polyfills.js" }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.header.Authorization": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiAuthPolyfillsResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+    "authMainMethod": {
+      "DependsOn": [ "sserrRestApiAuthMainResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "HttpMethod": "GET",
+        "Integration": {
+          "IntegrationResponses": [
+            {
+              "ResponseParameters": {
+                "method.response.header.Content-Type": "'application/javascript'"
+              },
+              "StatusCode": 200
+            }
+          ],
+          "PassthroughBehavior": "WHEN_NO_TEMPLATES",
+          "Type": "AWS",
+          "IntegrationHttpMethod": "GET",
+          "Credentials": { "Fn::GetAtt": [ "HtmlBucketAccessRole", "Arn" ] },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:s3:path/${S3HtmlBucket}/main.js" }
+        },
+        "MethodResponses": [
+          {
+            "ResponseParameters": {
+              "method.response.header.Content-Type": false
+            },
+            "StatusCode": "200"
+          }
+        ],
+        "RequestParameters": {
+          "method.request.header.Authorization": false
+        },
+        "ResourceId": { "Ref": "sserrRestApiAuthMainResource" },
+        "RestApiId": {
+          "Ref": "sserrRestApi"
+        }
+      }
+    },
+
+
+
+
+
+
+
+    "sserrDataObjectCreatorLambdaMethod": {
+      "DependsOn": [ "sserrRestApiLambdahDataObjectCreatorResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahDataObjectCreatorResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaDataObjectCreatorAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrSearchProviderLambdaMethod": {
+      "DependsOn": [ "sserrRestApiLambdahSearchProviderResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahSearchProviderResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaSearchProviderAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrReportGeneratorLambdaMethod": {
+      "DependsOn": [ "sserrRestApiLambdahReportGeneratorResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahReportGeneratorResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaReportGeneratorAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrRulesEngineLambdaMethod": {
+      "DependsOn": [ "sserrRestApiLambdahRulesEngineResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahRulesEngineResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaRulesEngineAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrAdminLambdaMethod": {
+      "DependsOn": [ "sserrRestApiLambdaAdminResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdaAdminResource" },
+        "HttpMethod": "POST",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaAdminAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+
+    "sserrDataObjectCreatorLambdaGetMethod": {
+      "DependsOn": [ "sserrRestApiLambdahDataObjectCreatorResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahDataObjectCreatorResource" },
+        "HttpMethod": "GET",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaDataObjectCreatorAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrSearchProviderLambdaGetMethod": {
+      "DependsOn": [ "sserrRestApiLambdahSearchProviderResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahSearchProviderResource" },
+        "HttpMethod": "GET",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaSearchProviderAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrReportGeneratorLambdaGetMethod": {
+      "DependsOn": [ "sserrRestApiLambdahReportGeneratorResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahReportGeneratorResource" },
+        "HttpMethod": "GET",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaReportGeneratorAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrRulesEngineLambdaGetMethod": {
+      "DependsOn": [ "sserrRestApiLambdahRulesEngineResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdahRulesEngineResource" },
+        "HttpMethod": "GET",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaRulesEngineAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+
+    "sserrAdminLambdaGetMethod": {
+      "DependsOn": [ "sserrRestApiLambdaAdminResource" ],
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "ResourceId": { "Ref": "sserrRestApiLambdaAdminResource" },
+        "HttpMethod": "GET",
+        "AuthorizationType": "COGNITO_USER_POOLS",
+        "AuthorizerId": { "Ref": "sserrRestApiAuthorizer" },
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Credentials": { "Fn::GetAtt": [ "LambdaExecutionRole", "Arn" ] },
+          "RequestParameters": {
+            "integration.request.querystring.id": "method.request.querystring.id",
+            "integration.request.header.Content-Type": "method.request.header.Content-Type"
+          },
+          "Uri": { "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaAdminAlias31}/invocations" },
+          "TimeoutInMillis": 29000
+        },
+        "MethodResponses": [
+          {
+            "StatusCode": 200
+          }
+        ],
+        "RequestParameters": {
+          "method.request.querystring.id": false,
+          "method.request.header.Authorization": false,
+          "method.request.header.Content-Type": false
+        }
+      }
+    },
+    "angularGateway404Response": {
+      "Type": "AWS::ApiGateway::GatewayResponse",
+      "Properties": {
+        "ResponseTemplates": {
+          "text/html": {
+            "Fn::Sub": [ "<!doctype html><html lang=\"en\"><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" /><meta charset=\"utf-8\"><title>SserrWeb</title><base href=\"/\"><script>(function(){try{var q=new URLSearchParams(location.search);var t=localStorage.getItem('id_token');if(t&&!q.get('id_token')){q.set('id_token',t);location.replace(location.pathname+'?'+q.toString());}}catch(e){}})();</script><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"icon\" type=\"image/x-icon\" href=\"data:image/x-icon;base64,AAABAAEAEBAAAAAAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAQAQAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AADM/wAA//8AAP//AAD//wAAzP8AAMz/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAMz/AAD//wAA//8AAP//AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAMz/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AAD//wAA//8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AACZ/wAAAP8AAAD/AACZ/wAA//8AAMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AACZ/wAAAP8AAAD/AAAA/wAAAP8AAJn/AAD//wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAMz/AADM/wAAAP8AAJn/AACZ/wAAmf8AAJn/AACZ/wAAmf8AAAD/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AADM/wAAmf8AAP//AAD//wAAzP8AZv//AGb//wAAmf8AAP//AAD//wAAmf8AAMz/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AAD//wAAzP8AZv//AJn//wBm//8AZv//AACZ/wAA//8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AADM/wAA//8AAMz/AJn//wCZ//8Amf//AGb//wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAMz/AACZ/wCZ//8Amf//AJn//wBm//8AAJn/AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/mZmZ/8zMzP+ZmZn/AJn//wCZ//+ZmZn/zMzM/5mZmf8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/8zMzP//////AAAA///////MzMz/AAAA///////MzMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/zMzM///////MzMz/mZmZ///////MzMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//w==\"><link href=\"https://fonts.googleapis.com/icon?family=Material+Icons\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/dev/preauth/styles?id_token=$input.params('id_token')\"></head><body><app-root></app-root><input type=\"hidden\" id=\"cognitoReauthenticateUrl\" value=\"https://${AuthHost}/login?response_type=token&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/\"><script type=\"text/javascript\" src=\"/dev/preauth/runtime?id_token=$input.params('id_token')\"></script><script type=\"text/javascript\" src=\"/dev/preauth/polyfills?id_token=$input.params('id_token')\"></script><script type=\"text/javascript\" src=\"/dev/preauth/main?id_token=$input.params('id_token')\"></script></body></html>", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ]
+          }
+        },
+        "ResponseType": "RESOURCE_NOT_FOUND",
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "StatusCode": 200
+      }
+    },
+    "angularGateway403Response": {
+      "Type": "AWS::ApiGateway::GatewayResponse",
+      "Properties": {
+        "ResponseTemplates": {
+          "text/html": {
+            "Fn::Sub": [ "<!doctype html><html lang=\"en\"><head><meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\" /><meta charset=\"utf-8\"><title>SserrWeb</title><base href=\"/\"><script>(function(){try{var q=new URLSearchParams(location.search);var t=localStorage.getItem('id_token');if(t&&!q.get('id_token')){q.set('id_token',t);location.replace(location.pathname+'?'+q.toString());}}catch(e){}})();</script><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><link rel=\"icon\" type=\"image/x-icon\" href=\"data:image/x-icon;base64,AAABAAEAEBAAAAAAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAQAQAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAA/wAAAP8AAAD/AADM/wAA//8AAP//AAD//wAAzP8AAMz/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAMz/AAD//wAA//8AAP//AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAMz/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AAD//wAA//8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AACZ/wAAAP8AAAD/AACZ/wAA//8AAMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AACZ/wAAAP8AAAD/AAAA/wAAAP8AAJn/AAD//wAAzP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAMz/AADM/wAAAP8AAJn/AACZ/wAAmf8AAJn/AACZ/wAAmf8AAAD/AADM/wAAzP8AAAD/AAAA/wAAAP8AAAD/AADM/wAAmf8AAP//AAD//wAAzP8AZv//AGb//wAAmf8AAP//AAD//wAAmf8AAMz/AAAA/wAAAP8AAAD/AAAA/wAAzP8AAP//AAD//wAAzP8AZv//AJn//wBm//8AZv//AACZ/wAA//8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AADM/wAA//8AAMz/AJn//wCZ//8Amf//AGb//wAAzP8AAP//AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAMz/AACZ/wCZ//8Amf//AJn//wBm//8AAJn/AADM/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/mZmZ/8zMzP+ZmZn/AJn//wCZ//+ZmZn/zMzM/5mZmf8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/8zMzP//////AAAA///////MzMz/AAAA///////MzMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/zMzM///////MzMz/mZmZ///////MzMz/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAAA/wAAAP8AAAD/AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//w==\"><link href=\"https://fonts.googleapis.com/icon?family=Material+Icons\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/dev/preauth/styles?id_token=$input.params('id_token')\"></head><body><app-root></app-root><input type=\"hidden\" id=\"cognitoReauthenticateUrl\" value=\"https://${AuthHost}/login?response_type=token&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/\"><script type=\"text/javascript\" src=\"/dev/preauth/runtime?id_token=$input.params('id_token')\"></script><script type=\"text/javascript\" src=\"/dev/preauth/polyfills?id_token=$input.params('id_token')\"></script><script type=\"text/javascript\" src=\"/dev/preauth/main?id_token=$input.params('id_token')\"></script></body></html>", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ]
+          }
+        },
+        "ResponseType": "MISSING_AUTHENTICATION_TOKEN",
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "StatusCode": 200
+      }
+    },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    "sserrRestApiDeployment": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "DependsOn": [
+        "callbackMethod",
+        "preauthMethod",
+        "preauthFaviconMethod",
+        "preauthStylesMethod",
+        "preauthRuntimeMethod",
+        "preauthPolyfillsMethod",
+        "preauthMainMethod",
+        "authFaviconMethod",
+        "authStylesMethod",
+        "authRuntimeMethod",
+        "authPolyfillsMethod",
+        "authMainMethod",
+        "sserrDataObjectCreatorLambdaMethod",
+        "sserrSearchProviderLambdaMethod",
+        "sserrReportGeneratorLambdaMethod",
+        "sserrRulesEngineLambdaMethod",
+        "sserrAdminLambdaMethod",
+        "sserrDataObjectCreatorLambdaGetMethod",
+        "sserrSearchProviderLambdaGetMethod",
+        "sserrReportGeneratorLambdaGetMethod",
+        "sserrRulesEngineLambdaGetMethod",
+        "sserrAdminLambdaGetMethod",
+        "sserrRestApiAssetsMethod", "loginRedirectMethod", "loginSsoRedirectMethod"
+      ],
+      "Properties": {
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "StageName": "dev"
+      }
+    },
+
+    "CustomDomainCertificate": {
+      "Type": "AWS::CertificateManager::Certificate",
+      "Condition": "UseCustomDomains",
+      "Properties": {
+        "DomainName": { "Ref": "AppDomainName" },
+        "SubjectAlternativeNames": [ { "Ref": "ApiDomainName" }, { "Ref": "AuthDomainName" } ],
+        "ValidationMethod": "DNS",
+        "DomainValidationOptions": [
+          { "DomainName": { "Ref": "AppDomainName" }, "HostedZoneId": { "Ref": "HostedZoneId" } },
+          { "DomainName": { "Ref": "ApiDomainName" }, "HostedZoneId": { "Ref": "HostedZoneId" } },
+          { "DomainName": { "Ref": "AuthDomainName" }, "HostedZoneId": { "Ref": "HostedZoneId" } }
+        ]
+      }
+    },
+
+    "AppApiDomainName": {
+      "Type": "AWS::ApiGateway::DomainName",
+      "Condition": "UseCustomDomains",
+      "Properties": {
+        "DomainName": { "Ref": "AppDomainName" },
+        "RegionalCertificateArn": { "Ref": "CustomDomainCertificate" },
+        "EndpointConfiguration": { "Types": [ "REGIONAL" ] },
+        "SecurityPolicy": "TLS_1_2"
+      }
+    },
+
+    "ApiApiDomainName": {
+      "Type": "AWS::ApiGateway::DomainName",
+      "Condition": "UseCustomDomains",
+      "Properties": {
+        "DomainName": { "Ref": "ApiDomainName" },
+        "RegionalCertificateArn": { "Ref": "CustomDomainCertificate" },
+        "EndpointConfiguration": { "Types": [ "REGIONAL" ] },
+        "SecurityPolicy": "TLS_1_2"
+      }
+    },
+
+    "AppBasePathMapping": {
+      "Type": "AWS::ApiGateway::BasePathMapping",
+      "Condition": "UseCustomDomains",
+      "DependsOn": [ "sserrRestApiDeployment" ],
+      "Properties": {
+        "DomainName": { "Ref": "AppApiDomainName" },
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "BasePath": "dev",
+        "Stage": "dev"
+      }
+    },
+
+    "ApiBasePathMapping": {
+      "Type": "AWS::ApiGateway::BasePathMapping",
+      "Condition": "UseCustomDomains",
+      "DependsOn": [ "sserrRestApiDeployment" ],
+      "Properties": {
+        "DomainName": { "Ref": "ApiApiDomainName" },
+        "RestApiId": { "Ref": "sserrRestApi" },
+        "BasePath": "dev",
+        "Stage": "dev"
+      }
+    },
+
+    "AppDnsRecord": {
+      "Type": "AWS::Route53::RecordSet",
+      "Condition": "UseCustomDomains",
+      "Properties": {
+        "HostedZoneId": { "Ref": "HostedZoneId" },
+        "Name": { "Ref": "AppDomainName" },
+        "Type": "A",
+        "AliasTarget": {
+          "DNSName": { "Fn::GetAtt": [ "AppApiDomainName", "RegionalDomainName" ] },
+          "HostedZoneId": { "Fn::GetAtt": [ "AppApiDomainName", "RegionalHostedZoneId" ] }
+        }
+      }
+    },
+
+    "ApiDnsRecord": {
+      "Type": "AWS::Route53::RecordSet",
+      "Condition": "UseCustomDomains",
+      "Properties": {
+        "HostedZoneId": { "Ref": "HostedZoneId" },
+        "Name": { "Ref": "ApiDomainName" },
+        "Type": "A",
+        "AliasTarget": {
+          "DNSName": { "Fn::GetAtt": [ "ApiApiDomainName", "RegionalDomainName" ] },
+          "HostedZoneId": { "Fn::GetAtt": [ "ApiApiDomainName", "RegionalHostedZoneId" ] }
+        }
+      }
+    },
+
+    "CognitoCustomDomain": {
+      "Type": "AWS::Cognito::UserPoolDomain",
+      "Condition": "UseCustomDomains",
+      "DependsOn": [ "AppDnsRecord" ],
+      "Properties": {
+        "Domain": { "Ref": "AuthDomainName" },
+        "UserPoolId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "cognitoUserPool" }, { "Ref": "CognitoUserPoolId" } ] },
+        "CustomDomainConfig": { "CertificateArn": { "Ref": "CustomDomainCertificate" } }
+      }
+    },
+
+    "AuthDnsRecord": {
+      "Type": "AWS::Route53::RecordSet",
+      "Condition": "UseCustomDomains",
+      "Properties": {
+        "HostedZoneId": { "Ref": "HostedZoneId" },
+        "Name": { "Ref": "AuthDomainName" },
+        "Type": "A",
+        "AliasTarget": {
+          "DNSName": { "Fn::GetAtt": [ "CognitoCustomDomain", "CloudFrontDistribution" ] },
+          "HostedZoneId": "Z2FDTNDATAQYW2"
+        }
+      }
+    },
+
+    "LambdaWarmerRule": {
+      "DependsOn": [ "LambdaDataObjectCreator31", "LambdaSearchProvider31", "LambdaReportGenerator31", "LambdaRulesEngine31", "LambdaAdmin31" ],
+      "Type": "AWS::Events::Rule",
+      "Properties": {
+        "Description": { "Fn::Sub": "sserr_${Environment}_warmer" },
+        "ScheduleExpression": "rate(1 minute)",
+        "State": "DISABLED",
+        "Targets": [
+          {
+            "Arn": { "Fn::GetAtt": [ "LambdaDataObjectCreator31", "Arn" ] },
+            "Id": "LambdaDataObjectCreatorTarget",
+            "Input": "{ \"queryStringParameters\": { \"a\": \"9999\" } }"
+          },
+          {
+            "Arn": { "Fn::GetAtt": [ "LambdaSearchProvider31", "Arn" ] },
+            "Id": "LambdaSearchProviderTarget",
+            "Input": "{ \"queryStringParameters\": { \"a\": \"9999\" } }"
+          },
+          {
+            "Arn": { "Fn::GetAtt": [ "LambdaReportGenerator31", "Arn" ] },
+            "Id": "LambdaReportGeneratorTarget",
+            "Input": "{ \"queryStringParameters\": { \"a\": \"9999\" } }"
+          },
+          {
+            "Arn": { "Fn::GetAtt": [ "LambdaRulesEngine31", "Arn" ] },
+            "Id": "LambdaRulesEngineTarget",
+            "Input": "{ \"queryStringParameters\": { \"a\": \"9999\" } }"
+          },
+          {
+            "Arn": { "Fn::GetAtt": [ "LambdaAdmin31", "Arn" ] },
+            "Id": "LambdaAdminTarget",
+            "Input": "{ \"queryStringParameters\": { \"a\": \"9999\" } }"
+          }
+        ]
+      }
+    },
+
+    "PermissionForEventsToInvokeLambdaDataObjectCreator": {
+      "DependsOn": [ "LambdaWarmerRule", "LambdaDataObjectCreator31" ],
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaDataObjectCreator31" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/${LambdaWarmerRule}" }
+      }
+    },
+
+    "PermissionForEventsToInvokeLambdaSearchProvider": {
+      "DependsOn": [ "LambdaWarmerRule", "LambdaSearchProvider31" ],
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaSearchProvider31" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/${LambdaWarmerRule}" }
+      }
+    },
+
+    "PermissionForEventsToInvokeLambdaReportGenerator": {
+      "DependsOn": [ "LambdaWarmerRule", "LambdaReportGenerator31" ],
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaReportGenerator31" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/${LambdaWarmerRule}" }
+      }
+    },
+
+    "PermissionForEventsToInvokeLambdaRulesEngine": {
+      "DependsOn": [ "LambdaWarmerRule", "LambdaRulesEngine31" ],
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaRulesEngine31" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/${LambdaWarmerRule}" }
+      }
+    },
+
+    "PermissionForEventsToInvokeLambdaAdmin": {
+      "DependsOn": [ "LambdaWarmerRule", "LambdaAdmin31" ],
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": { "Ref": "LambdaAdmin31" },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "events.amazonaws.com",
+        "SourceArn": { "Fn::Sub": "arn:aws:events:${AWS::Region}:${AWS::AccountId}:rule/${LambdaWarmerRule}" }
+      }
+    }
+
+  },
+  "Outputs": {
+    "QueueUrl": {
+      "Value": { "Ref": "ReportJobQueue" }
+    },
+    "QueueArn": {
+      "Value": { "Fn::GetAtt": [ "ReportJobQueue", "Arn" ] }
+    },
+    "ReportsSQSCreateJobUrl": {
+      "Description": "Report Queue Url",
+      "Value": { "Fn::GetAtt": [ "ReportJobQueue", "QueueUrl" ] }
+    },
+    "MSADSSOIdentifier": {
+      "Description": "MSADSSO Identifier",
+      "Value": { "Fn::Sub": [ "urn:amazon:cognito:sp:${PoolId}", { "PoolId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "cognitoUserPool" }, { "Ref": "CognitoUserPoolId" } ] } } ] }
+    },
+    "MSADSSOReplyUrl": {
+      "Description": "MSADSSO Reply Url",
+      "Value": { "Fn::Sub": [ "https://${AuthHost}/saml2/idpresponse", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] } } ] }
+    },
+    "CognitoDomainName": {
+      "Description": "Cognito Domain Name",
+      "Value": { "Fn::Sub": "${sserrRestApi}" }
+    },
+    "CognitoCallbackUrl": {
+      "Description": "Cognito Callback Url",
+      "Value": { "Fn::Sub": [ "https://${AppHost}/dev/", { "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] } } ] }
+    },
+    "LoginUrl": {
+      "Description": "Login Url",
+      "Value": { "Fn::Sub": [ "https://${AuthHost}/login?response_type=token&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ] }
+    },
+    "AuthorizeUrl": {
+      "Description": "Authorize Url (msadsso)",
+      "Value": { "Fn::Sub": [ "https://${AuthHost}/authorize?response_type=token&idp_identifier=msadsso&client_id=${AppClientId}&redirect_uri=https://${AppHost}/dev/", { "AuthHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AuthDomainName" }, { "Fn::Sub": "${sserrRestApi}.auth.${AWS::Region}.amazoncognito.com" } ] }, "AppHost": { "Fn::If": [ "UseCustomDomains", { "Ref": "AppDomainName" }, { "Fn::Sub": "${sserrRestApi}.execute-api.${AWS::Region}.amazonaws.com" } ] }, "AppClientId": { "Fn::If": [ "CreateCognitoPool", { "Ref": "sserrAppClient" }, { "Ref": "CognitoClientId" } ] } } ] }
+    },
+    "CustomAppUrl": {
+      "Condition": "UseCustomDomains",
+      "Description": "App URL on the custom domain (also the Cognito app client callback/logout URL)",
+      "Value": { "Fn::Sub": "https://${AppDomainName}/dev/" }
+    },
+    "CustomApiUrl": {
+      "Condition": "UseCustomDomains",
+      "Description": "API URL on the custom domain",
+      "Value": { "Fn::Sub": "https://${ApiDomainName}/dev/" }
+    },
+    "CustomCognitoDomainTarget": {
+      "Condition": "UseCustomDomains",
+      "Description": "CloudFront target behind the Cognito custom domain",
+      "Value": { "Fn::GetAtt": [ "CognitoCustomDomain", "CloudFrontDistribution" ] }
+    },
+    "DatabaseSecretArn": {
+      "Description": "Database Secret ARN",
+      "Value": { "Ref": "RDSConnectionStringSecret" }
+    },
+    "LambdaDataObjectCreator": {
+      "Description": "DataObjectCreator",
+      "Value": { "Ref": "LambdaDataObjectCreator31" }
+    },
+    "LambdaSearchProvider": {
+      "Description": "SearchProvider",
+      "Value": { "Ref": "LambdaSearchProvider31" }
+    },
+    "LambdaReportGenerator": {
+      "Description": "ReportGenerator",
+      "Value": { "Ref": "LambdaReportGenerator31" }
+    },
+    "LambdaRulesEngine": {
+      "Description": "RulesEngine",
+      "Value": { "Ref": "LambdaRulesEngine31" }
+    },
+    "LambdaAdmin": {
+      "Description": "Admin",
+      "Value": { "Ref": "LambdaAdmin31" }
+    },
+    "S3LogBucket": {
+      "Description": "S3 Log Bucket Name",
+      "Value": { "Ref": "S3LogBucket" }
+    },
+    "S3LogBucketAccessKey": {
+      "Description": "S3 Log Bucket Access Key",
+      "Value": { "Ref": "StaticAssetsS3BucketAccessKey" }
+    },
+    "S3LogBucketSecretKey": {
+      "Description": "S3 Log Bucket Secret Key",
+      "Value": { "Ref": "StaticAssetsS3BucketSecretKey" }
+    },
+    "Environment": {
+      "Description": "Environment Name",
+      "Value": { "Ref": "Environment" }
+    }
+  }
+}

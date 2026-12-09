@@ -1,0 +1,7 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - export AWS_DEFAULT_REGION=us-east-1
+      - aws aws rds create-db-snapshot --db-snapshot-identifier DBName-Snapshot-20191125 --db-instance-identifier hd1fzxar3g3kdwf

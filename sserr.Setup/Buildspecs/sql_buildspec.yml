@@ -1,0 +1,23 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - AWS_ACCESS_KEY_ID=$(cat $CODEBUILD_SRC_DIR_CloudFormationOutput/output.json | python3 -c "import sys, json; print(json.load(sys.stdin)['S3LogBucketAccessKey'])")
+      - AWS_SECRET_ACCESS_KEY=$(cat $CODEBUILD_SRC_DIR_CloudFormationOutput/output.json | python3 -c "import sys, json; print(json.load(sys.stdin)['S3LogBucketSecretKey'])")
+      - ENVIRONMENTNAME=$(cat $CODEBUILD_SRC_DIR_CloudFormationOutput/output.json | python3 -c "import sys, json; print(json.load(sys.stdin)['Environment'])")
+      - export AWS_DEFAULT_REGION=us-east-1
+      - BACKUP_BUCKET=$(cat $CODEBUILD_SRC_DIR_CloudFormationOutput/output.json | python3 -c "import sys, json; print(json.load(sys.stdin)['S3LogBucket'])")
+      - SECRETARN=$(cat $CODEBUILD_SRC_DIR_CloudFormationOutput/output.json | python3 -c "import sys, json; print(json.load(sys.stdin)['DatabaseSecretArn'])")
+      - SCRIPT_BUCKET=hooperstore-support-files
+      - aws secretsmanager get-secret-value --secret-id ${SECRETARN} > secret.txt
+      - cat secret.txt | python3 -c "import sys, json; print(json.load(sys.stdin)['SecretString'])" > secretString.txt
+      - ENDPOINT=$(cat secretString.txt | python3 -c "import sys, json; print(json.load(sys.stdin)['host'])")
+      - USERNAME=$(cat secretString.txt | python3 -c "import sys, json; print(json.load(sys.stdin)['username'])")
+      - PASSWORD=$(cat secretString.txt | python3 -c "import sys, json; print(json.load(sys.stdin)['password'])")
+      - apt-get update
+      - apt-get --assume-yes install default-mysql-client
+      - BACKUPFILE="sserr_dev_backup_${ENVIRONMENTNAME}_$(date +%Y%m%d_%H%M%S)"
+      - mysqldump --single-transaction --set-gtid-purged=OFF --column-statistics=0 --host=${ENDPOINT} --insert-ignore=TRUE --protocol=tcp --user=${USERNAME} --password="$PASSWORD" --hex-blob=TRUE --port=3306 --default-character-set=utf8 --skip-triggers "sserr_dev" > sserr_dev.sql
+      - zip ${BACKUPFILE}.zip sserr_dev.sql
+      - aws s3 cp ${BACKUPFILE}.zip s3://${BACKUP_BUCKET}/sql_backup/${BACKUPFILE}.zip

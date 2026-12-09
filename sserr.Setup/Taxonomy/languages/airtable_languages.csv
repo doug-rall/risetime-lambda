@@ -1,0 +1,121 @@
+﻿row,record_id,preferred_label,parent_label,bcp47_code,endonym,lmt_uid,alt_labels,source_terms
+1,recEt6GgOD2hQ4zVj,Afrikaans,,af,Afrikaans,16896479,,Africaans | AFRIKAANS | Afrikaans
+2,recErLUW8YoEkUImS,Albanian,,sq,Shqip,16896378,,ALBANIAN | Albanian
+3,recPd00qPqb4Ecq2n,Amharic,,am,አማርኛ,16896480,,AMHARIC | Amharic
+4,rec8oMz4ToN4fpL65,Arabic,,ar,العربية,16896381,,Arabic | ARABIC
+5,recCNymfun3bvs808,Egyptian Arabic,Arabic,ar-EG,اللهجة المصرية,16896383,,Egyptian Arabic
+6,rec4tIvXYBf3xLQ0F,Iraqi Arabic,Arabic,ar-IQ,اللهجة العراقية,10480,,IRAQI ARABIC
+7,recobBh2WQOJKzR0u,Jordanian Arabic,Arabic,ar-JO,اللهجة الأردنيه,10481,,Jordanian Arabic
+8,recQu5zUB4ezw9fG5,Juba Arabic,Arabic,aju,اللهجة الجوبية,,,JUBA ARABIC | Jubaarabic
+9,recut1iTS5yE9wqKj,Levantine Arabic,Arabic,apc,اللهجة الشامية,16896384,,Levantine Arabic | LEVANTINE ARABIC
+10,recYILxgOWZRBdXL9,Palestinian Arabic,Arabic,ar-PS,اللهجه الفلسطينيه,10487,,Palestinian Arabic
+11,recRtAWOogg4EMKNE,Aringa,,luc,Ãrị̃ngã tị,,,LUGBARATI-ARINGATI | Lugbarati-Aringati
+12,recX0tl8lwI9yefsC,Bambara,,bm,Bamanankan,16896486,,BAMBARA
+13,recHtPEe6yUalgpYQ,Bemba,,bem,Chibemba,,,BEMBA
+14,recSvl6wnr4jcK7wP,Bengali,,bn,বাংলা,16896488,Bangla,Bangla | BANGLA | Bengali
+15,rec5s0zyPr6kzsztZ,Bilingual,,,-,,,
+16,recCSKxrYHy96ZmwR,Bomu,,bmq,Bomu,,,BOMU
+17,rec5Z1tlxNZTD20Q8,Burmese,,my,မြန်မာစာ,16896494,,BURMESE
+18,rec17hDqety3dhWqF,Catalan,,ca,Català,16896495,,CATALAN | Catalan | Catalan Spanish
+19,recfyf8PC6G8EIJd4,Chinese,,zh,汉语,16896392,,Chinese
+20,recd7Bm54f4AOdy2L,Mandarin,Chinese,cmn,普通话,16896394,,ENGLISH/MANDARIN | Mandarin | MANDARIN
+21,recfrR8hWf8iQfePD,Simplified Chinese,Chinese,zh-Hans,简体中文,,,Chinese: Simplified
+22,rec9VgGGGnzzBBlQk,Traditional Chinese,Chinese,zh-Hant,繁体中文,,,Chinese: Traditional
+23,recnnuHjD8oucWSAA,Croatian,,hr,Hrvatski,16896445,,Croatian
+24,reckvFUtlf5Yqo83l,Czech,,cs,Čeština,16896498,,CZECH | Czech
+25,recrsp5QHFz7M8Aoc,Dagbani,,dag,Dagbanli,,,DAGBANI
+26,recOx8H9NRGM2YRLA,Danish,,da,Dansk,16896499,,DANISH | Danish
+27,recCQVBm4bAqt4wRC,Dari,,prs,دری,16896440,,Dari | DARI | Resources in Dari
+28,recEoFTC6ehxG3tZp,Dutch,,nl,Nederlands,16896396,,Dutch | DUTCH
+29,recojRc0mHCwmVNuP,English,,en,English,16896399,,English | ENGLISH | ENGLISH/JAPANESE | ENGLISH/MANDARIN | ENGLISH/SPANISH | ENGLISH/SPANISH/PORTUGUESE
+30,recfkiqDmynEB3UiS,British English,English,en-GB,British English,16896408,,British English
+31,recQyCyeHu0HE8cQc,Nigerian English,English,en-NG,Nigerian English,,,NIGERIAN ENGLISH
+32,recI4N7NiY6RQ9XF5,North American English,English,en-US; en-CA,North American English,,,North American English
+33,recjKrbs5lb5hhLFk,South African English,English,en-ZA,South African English,16896406,,SOUTH AFRICAN ENGLISH
+34,recAUVoifGnOLwDO6,Ugandan English,English,en-UG,Ugandan English,,,UGANDAN ENGLISH
+35,rec3fXgbhF0qc3ZOU,Finnish,,fi,Suomi,16896506,,Finnish | FINNISH
+36,recpXA87SOagEwioz,French,,fr,Français,16896411,,French | FRENCH
+37,rec9XnlpkPtU0NhBz,German,,de,Deutsch,16896416,,German | GERMAN
+38,recwYOhnDol95PIS8,Gonja,,gjn,Ngbanyito,,,GONJA
+39,recMDoqGz7XieDRmJ,Greek,,el,Ελληνικά,16896673,,Greek
+40,reck9tfpzH9rK3VK8,Gujarati,,gu,ગુજરાતી,16896512,,Gujarati
+41,recW04gU1wPoq2zDm,Hausa,,ha,Hausa,16896513,,HAUSA | Hausa
+42,recFMH2fsYqrmeWjU,Hebrew,,he,עברית,16896516,,HEBREW | Hebrew | Resources in Hebrew
+43,recJFOyfONjxRcxWJ,Hindi,,hi,हिन्दी,16896423,,Hindi | HINDI | Indian - Hindi
+44,recbl6KOprVCo8grq,Hungarian,,hu,Magyar,16896517,,Hungarian
+45,recCSDICwRNb4p0aE,Indonesian,,id,Bahasa Indonesia,16896520,,Bahas-indonesia | Bahasa Indonesia | BAHASA INDONESIAN | Indonesian | INDONESIAN | THAI/BAHASA MALAY/BAHASA INDO
+46,recDUHJ4STI0mCubd,Irish,,ga,Gaeilge,16896522,,Irish
+47,recUea6FM7LKHXTYd,Italian,,it,Italiano,16896425,,Italian | ITALIAN
+48,rec0SlynqkTHfSgB1,Japanese,,ja,日本語,16896426,,ENGLISH/JAPANESE | Japanese | JAPANESE
+49,recCxtLfLm09XfKqn,K'iche',,quc,K'iche',,,K'ICHE'
+50,recuRsqO82GVVCIMw,Kakwa,,kcw,Kakwa,,,KAKWA
+51,recp5FVLutrh2GOkO,Kakwa-Koboko,Kakwa,kcw,Kutuk na Kakwa,,,KAKWA-KOBOKO | Kakwa-Koboko
+52,recasDngd0f9OpoAg,Kakwa-Kuku,Kakwa,kcw,Kutuk na Kuku,,Kakwa-Koko,KAKWA-KOKO | Kakwa-Kuku
+53,recIIVZa5xoeiNowr,Kashmiri,,ks,کٲشُر,,,Kashmiri
+54,recLkoOLNCQb7KBBI,Khmer,,km,ភាសាខ្មែរ,16896528,,KHMER
+55,recweW7Wf1smR3nOc,Kinyarwanda,,rw,Kinyarwanda,16896529,,KINYARWANDA
+56,recjcR5UdAqXBYC5r,Korean,,ko,한국어,16896532,,KOREAN | Korean
+57,recXv2HSzjtl5SqGl,Kurdish,,ku,کوردی,16896533,,KURDISH
+58,rec2aQnla1Ow5n9xu,Kurmanji Kurdish,Kurdish,kmr,کورمانجی,,,KURMANJI KURDISH
+59,reczAbB5sDvOIYd7X,Sorani Kurdish,Kurdish,ckb,سۆرانی,,,SORANI KURDISH
+60,recU8QoV0VxCFYk67,Lugbara,,lgg,Lugbara,,,LUGBARATI | Lugbarati | LUGBARATI-ARINGATI | Lugbarati-Aringati
+61,recJ1mNwORVtqEFh5,Macedonian,,mk,Mакедонски,16896539,,Macedonian | MACEDONIAN
+62,recaEckAMiIf0PTLr,Malay,,ms,Bahasa Melayu,16896432,,BAHASA MALAY | MALAY | THAI/BAHASA MALAY/BAHASA INDO
+63,recrV4OCS5hdxOZaj,Mam,,mam,Mam,,,MAM
+64,reco4J6BYnOaNDu43,Marathi,,mr,मराठी‎,16896543,,Marathi
+65,recpOg30JvYNX5agj,Multilingual,,,-,,,
+66,recyDH3Rhur8486r7,Nepali,,ne,खस भाषा,16896550,,NEPALI
+67,rec7rN14duq6m9km6,No language,,,-,16896551,,NONE - NO VOCALS PRESENT
+68,recWsJPpmMkDBSaC4,North Ndebele,,nd,isiNdebele saseNyakatho,10626,,NDEBELE
+69,recKu4vndlMbUwQ0F,Northern Sotho,,nso,Sesotho sa Leboa,16896552,Sepedi,LEBOA | SEPEDI | Sepedi | SESOTHA SA
+70,recKWy1XQMNWXVrpq,Norwegian,,no,Norsk,16896435,,Norwegian | NORWEGIAN
+71,recaaScWaxxUkiqMC,Nyanja,,ny,Chichewa,16896553,,CHICHEWA | NYANJA
+72,recHv8iPbrdHBYp1G,Pashto,,ps,پښتو,16896438,,Pashto | PASHTO | Resources in Pashto
+73,recX6MaqGQRN3oEFd,Persian,,fa,فارسی,16896439,Farsi,Farsi | PERSIAN
+74,recVbwGKETCJWdHtK,Polish,,pl,Polski,16896558,,Polish | POLISH
+75,recT7FxDcZyNbSeQZ,Portuguese,,pt,Português,16896441,,ENGLISH/SPANISH/PORTUGUESE | Portuguese | PORTUGUESE | SPANISH/PORTUGUESE
+76,recjRPkzFr6EYXcpV,Brazilian Portuguese,Portuguese,pt-BR,Português brasileiro,16896442,,Portuguese (Brazilian)
+77,recHcrYK6WGcomods,European Portuguese,Portuguese,pt-PT,Português europeu,16896443,,Portuguese (Portugal)
+78,recaBIMy4M1mjg4qc,Punjabi,,pa,ਪੰਜਾਬੀ,16896559,,Punjabi
+79,recyYyVV8PpeZ48oe,Rohingya,,rhg,𐴌𐴟𐴇𐴥𐴝𐴚𐴒𐴙𐴝,,,ROHINGYA
+80,recvUvHY26dJ4H6bz,Romanian,,ro,Română,16896560,,Romanian
+81,recf1dX7Tk3fgl47E,Russian,,ru,Русский,16896562,,Russian | RUSSIAN
+82,recsbBXTm1FJtv5MZ,Serbian,,sr,Srpski,16896447,,Serbian | SERBIAN
+83,reci4KsiHtKC86Zpv,Shona,,sn,chiShona,,,SHONA
+84,reckQdw0sHi4WumIf,Signing,,sgn,Signing,16896674,,SIGNING
+85,recjphFY4gr3FYbSq,American Sign Language,Signing,ase,American Sign Language,16896449,ASL,
+86,recMalgRVG8mG2dLT,SASL Signed Afrikaans,Signing,,SASL Signed Afrikaans,,South African Sign Language Signed Afrikaans,SASL â€“ AFRIKAANS
+87,reczCDT2wcmd7lGVB,SASL Signed English,Signing,,SASL Signed English,,South African Sign Language Signed English,SASL â€“ ENGLISH
+88,recZW8ixVcxT3G8ti,SASL Signed South Ndebele,Signing,,SASL Signed South Ndebele,,South African Sign Language Signed South Ndebele,SASL â€“ ISINDEBELE
+89,recOnR38edH7aOSTa,SASL Signed Southern Sotho,Signing,,SASL Signed Southern Sotho,,South African Sign Language Signed Southern Sotho,SASL â€“ SESOTHO
+90,recTHHlBdMSOT5bRL,SASL Signed Zulu,Signing,,SASL Signed Zulu,,South African Sign Language Signed Zulu,SASL â€“ ISIZULU
+91,rec2dnHkBCGa2jxRu,Somali,,so,Af-Soomaali,16896570,,SOMALI | Somali
+92,recc7TXUDpeg5V0uz,South Ndebele,,nr,isiNdebele seSewula,10627,,ISINDEBELE
+93,recR2uG468ioo5t48,Southern Sotho,,sot,Sesotho sa Borwa,16896571,,SESOTHO | Sotho
+94,recwRcBbNjRP5Ecqk,Spanish,,es,Español,16896454,,Central American Spanish | ENGLISH/SPANISH | ENGLISH/SPANISH/PORTUGUESE | Espanol | Spanish | SPANISH | SPANISH/PORTUGUESE
+95,recRYtK6fsphj3oyJ,Castilian,Spanish,es-ES,Castellano,16896474,,CASTILIAN | Castilian | Catalan Spanish
+96,rec4xPwHECAQmEDQS,Latin American Spanish,Spanish,es-419,Español,16896464,Latam Spanish,LATAM Spanish | Latin American Spanish | SPANISH (LATAM)
+97,recIvuqkizKYnF2a9,United States Spanish,Spanish,es-US,Español estadounidense,16896832,,SPANISH (US) | US Spanish
+98,recr5etAyYUDkt6XS,Swahili,,sw,Kiswahili,16896476,,Kiswahili | Swahili | SWAHILI
+99,rec2amEb0lxwMoihd,Swati,,ss,siSwati,16896573,,SISWATI
+100,rec8MhjaFesQg0PSu,Swedish,,sv,Svenska,16896574,,SWEDISH | Swedish
+101,reciJONRzuQR3dEYf,Tagalog,,tl,Tagalog,16896576,Filipino,FILIPINO(TAGALOG) | Tagalog
+102,recdzVr9r5cRX978t,Tamil,,ta,தமிழ்,16896579,,Tamil | TAMIL
+103,recJusKWqAs2ArJ41,Telugu,,te,తెలుగు,16896580,,TELUGU | Telugu
+104,recknTWMfbfRZJt9K,Thai,,th,ภาษาไทย,16896581,,THAI | THAI/BAHASA MALAY/BAHASA INDO
+105,recrTEij5Eajxu6jb,Tonga,,toi,isiTonga,,Chitonga; Zambezi,TONGA
+106,recQ5bqGkndtF0icU,Tsonga,,ts,Xitsonga,16896586,,Tsonga | XITSONGA
+107,recqOrQcF4ioQNemi,Tswana,,tn,Setswana,16896587,,SETSWANA | Setswana | Tswana
+108,reclWRpGGuAoLBJoU,Tumbuka,,tum,Chitumbuka,,,TUMBUKA
+109,recrxGavDkFxNKeNP,Turkish,,tr,Türkçe,16896589,,TURKISH | Turkish
+110,recnFuMlFV5GxQKKf,Turkmen,,tk,türkmençe,16896590,Turkmani,TURKMANI
+111,recoKoaEIS5c6fzW2,Twi,,tw,Twi,10498,,TWI
+112,recr73ilA45cC37BH,Ukrainian,,uk,українська мова,16896592,,Resources in Ukrainian | Ukrainian | Ukranian | UKRANIAN
+113,recX6DT1VmLEz1x3y,Urdu,,ur,اردو,16896594,,URDU | Urdu
+114,recKVEzvq9tuJoR1p,Uzbek,,uz,Oʻzbekcha,16896477,,UZBEK
+115,recoxHEmgVksun9oa,Venda,,ve,Tshivenda,,,TSHIVENDA | Tshivenda
+116,recHe0kIrjqY5ChmB,Vietnamese,,vi,Tiếng Việt,16896595,,VIETNAMESE
+117,rec2cuOCHMlIPkwC2,Xhosa,,xh,isiXhosa,16896598,,ISIXHOSA | Xhosa | XHOSA
+118,reczKW1DS2hFCyPe0,Yoruba,,yo,Èdè Yorùbá,16896600,,YORUBA | Yoruba
+119,recguUsjeOBMGauea,Zarma,,dje,Zarma ciine,,Djerma,DJERMA
+120,recQD9SyObl4jIXxM,Zulu,,zu,isiZulu,,,ISIZULU | Zulu | ZULU

@@ -1,0 +1,13 @@
+﻿legacy_text,single,multi,note
+SASL – ENGLISH,SASL Signed English,,Legacy name; Airtable lists no source term for it
+SASL – AFRIKAANS,SASL Signed Afrikaans,,Legacy name; Airtable lists no source term for it
+SASL – ISINDEBELE,SASL Signed South Ndebele,,Legacy name; Airtable lists no source term for it
+SASL – ISIZULU,SASL Signed Zulu,,Legacy name; Airtable lists no source term for it
+SASL – SESOTHO,SASL Signed Southern Sotho,,Legacy name; Airtable lists no source term for it
+ENGLISH/SPANISH,Bilingual,English|Spanish,"Combination: a dropdown takes Bilingual, a multi-select takes both languages"
+ENGLISH/MANDARIN,Bilingual,English|Mandarin,"Combination: a dropdown takes Bilingual, a multi-select takes both languages"
+ENGLISH/JAPANESE,Bilingual,English|Japanese,"Combination: a dropdown takes Bilingual, a multi-select takes both languages"
+SPANISH/PORTUGUESE,Bilingual,Spanish|Portuguese,"Combination: a dropdown takes Bilingual, a multi-select takes both languages"
+ENGLISH/SPANISH/PORTUGUESE,Multilingual,English|Spanish|Portuguese,"Three languages: a dropdown takes Multilingual, a multi-select takes all three"
+THAI/BAHASA MALAY/BAHASA INDO,Multilingual,Thai|Malay|Indonesian,"Three languages: a dropdown takes Multilingual, a multi-select takes all three"
+KHARTOUM ARABIC,Arabic,,Dialect with no node of its own; mapped to its parent language

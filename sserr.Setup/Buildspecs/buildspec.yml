@@ -1,0 +1,81 @@
+version: 0.2
+
+env:
+  variables:
+    DOTNET_FRAMEWORK: net10.0
+
+phases:
+  install:
+    runtime-versions:
+      dotnet: 10.0
+  build:
+    commands:
+      - echo Starting build phase...
+      - dotnet build sserr.sln
+      - dotnet tool install -g Amazon.Lambda.Tools
+      - (cd sserr.DataObjectCreator; dotnet lambda package)
+      - (cd sserr.RulesEngine; dotnet lambda package)
+      - (cd sserr.ReportGenerator; dotnet lambda package)
+      - (cd sserr.SearchProvider; dotnet lambda package)
+      - (cd sserr.Admin; dotnet lambda package)
+      - mkdir lambda
+      - cp sserr.DataObjectCreator/bin/Release/net10.0/sserr.DataObjectCreator.zip lambda/$CODEBUILD_RESOLVED_SOURCE_VERSION.DataObjectCreator.zip
+      - cp sserr.RulesEngine/bin/Release/net10.0/sserr.RulesEngine.zip lambda/$CODEBUILD_RESOLVED_SOURCE_VERSION.RulesEngine.zip
+      - cp sserr.ReportGenerator/bin/Release/net10.0/sserr.ReportGenerator.zip lambda/$CODEBUILD_RESOLVED_SOURCE_VERSION.ReportGenerator.zip
+      - cp sserr.SearchProvider/bin/Release/net10.0/sserr.SearchProvider.zip lambda/$CODEBUILD_RESOLVED_SOURCE_VERSION.SearchProvider.zip
+      - cp sserr.Admin/bin/Release/net10.0/sserr.Admin.zip lambda/$CODEBUILD_RESOLVED_SOURCE_VERSION.Admin.zip
+      - echo $CODEBUILD_RESOLVED_SOURCE_VERSION
+      - sed -i -- "s/CODEBUILD_RESOLVED_SOURCE_VERSION/$CODEBUILD_RESOLVED_SOURCE_VERSION/g" sserr.Setup/Templates/config.json
+      - mkdir webroot
+      - cp sserr.Web/wwwroot/favicon.ico webroot/favicon.ico
+      - cp sserr.Web/wwwroot/styles.css webroot/styles.css
+      - cp sserr.Web/wwwroot/polyfills.js webroot/polyfills.js
+      - cp sserr.Web/wwwroot/runtime.js webroot/runtime.js
+      - cp sserr.Web/wwwroot/main.js webroot/main.js
+      - mkdir webroot/assets
+      - cp sserr.Web/wwwroot/assets/*.* webroot/assets/
+      - mkdir sql
+      - cp sserr.Setup/Buildspecs/sql_buildspec.yml sql/
+      - cp sserr.Setup/Sql/Data/CreateDatabase.sql sql/
+      - cp sserr.Setup/Sql/Data/CreateTables.sql sql/
+      - cp sserr.Setup/Sql/Data/CreateFunctions.sql sql/
+      - cp sserr.Setup/Sql/Data/CreateViews.sql sql/
+      - cp sserr.Setup/Sql/Data/DropViewTriggers.sql sql/
+      - cp sserr.Setup/Sql/Data/CreateViewTriggers.sql sql/
+      - cp sserr.Setup/Sql/Data/InsertIgnoreStructureData.sql sql/
+      - mkdir sql/debs
+      - apt-get update
+      - apt-get -y install -d mysql-server
+      - cp /var/cache/apt/archives/*.deb sql/debs/
+      - ls sql/debs
+artifacts:
+  files:
+    - '**/*'
+  name: BuildArtifact
+  secondary-artifacts:
+        WebRoot:
+            files:
+                - '**/*'
+            name: WebRoot 
+            base-directory: webroot
+        Lambda:
+            files:
+                - '**/*' 
+            name: Lambda
+            base-directory: lambda
+        ContextSetup:
+            files:
+                - ContextSetup.json
+            name: ContextSetup
+            base-directory: sserr.Common
+        CloudFormation:
+            files:
+                - sserr.json
+                - config.json
+            name: CloudFormation
+            base-directory: sserr.Setup/Templates
+        SqlScripts:
+            files:
+                - '**/*'
+            name: SqlScripts
+            base-directory: sql

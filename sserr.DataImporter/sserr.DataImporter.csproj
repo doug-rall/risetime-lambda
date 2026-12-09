@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <StartupObject>sserr.DataImporter.Program</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\sserr.Common\sserr.Common.csproj" />
+    <ProjectReference Include="..\sserr.SearchProvider\sserr.SearchProvider.csproj" />
+  </ItemGroup>
+</Project>

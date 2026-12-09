@@ -1,0 +1,380 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Nightly Airtable sync of the goal and language taxonomies. One stack per environment, separate from the pipeline stack.",
+  "Parameters": {
+    "ApplicationName": {
+      "Type": "String",
+      "Description": "For example hooperstore-ss-uat"
+    },
+    "Target": {
+      "Type": "String",
+      "AllowedValues": [
+        "uat",
+        "prod"
+      ]
+    },
+    "RepositoryName": {
+      "Type": "String",
+      "Default": "hooperstore"
+    },
+    "BranchName": {
+      "Type": "String",
+      "Description": "The branch the environment's pipeline deploys; the sync runs the code on it"
+    },
+    "DbSecretArn": {
+      "Type": "String",
+      "Description": "RDS connection secret for this environment"
+    },
+    "ExpectHost": {
+      "Type": "String",
+      "Description": "The sync refuses to run against any other database host"
+    },
+    "AirtableSecretName": {
+      "Type": "String",
+      "Default": "sserr-prod/airtable-token",
+      "Description": "Secret name; the key 'pat' holds the personal access token"
+    },
+    "AirtableSecretArn": {
+      "Type": "String"
+    },
+    "AirtableBaseId": {
+      "Type": "String"
+    },
+    "AirtableGoalsTable": {
+      "Type": "String"
+    },
+    "AirtableLanguagesTable": {
+      "Type": "String"
+    },
+    "ReportBucket": {
+      "Type": "String",
+      "Default": "hooperstore-utils"
+    },
+    "VpcId": {
+      "Type": "String"
+    },
+    "SubnetIds": {
+      "Type": "CommaDelimitedList"
+    },
+    "SecurityGroupIds": {
+      "Type": "CommaDelimitedList"
+    },
+    "ScheduleExpression": {
+      "Type": "String",
+      "Default": "cron(0 2 * * ? *)"
+    },
+    "ScheduleTimezone": {
+      "Type": "String",
+      "Default": "America/New_York"
+    },
+    "ScheduleState": {
+      "Type": "String",
+      "Default": "ENABLED",
+      "AllowedValues": [
+        "ENABLED",
+        "DISABLED"
+      ]
+    }
+  },
+  "Resources": {
+    "SyncBuildRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "codebuild.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "TaxonomySyncBuild",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogGroup",
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "secretsmanager:GetSecretValue"
+                  ],
+                  "Resource": [
+                    {
+                      "Ref": "DbSecretArn"
+                    },
+                    {
+                      "Ref": "AirtableSecretArn"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::${ReportBucket}/taxonomy-sync/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "codecommit:GitPull"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:codecommit:${AWS::Region}:${AWS::AccountId}:${RepositoryName}"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:CreateNetworkInterface",
+                    "ec2:DescribeNetworkInterfaces",
+                    "ec2:DeleteNetworkInterface",
+                    "ec2:DescribeSubnets",
+                    "ec2:DescribeSecurityGroups",
+                    "ec2:DescribeDhcpOptions",
+                    "ec2:DescribeVpcs",
+                    "ec2:CreateNetworkInterfacePermission"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "SyncBuildProject": {
+      "Type": "AWS::CodeBuild::Project",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${ApplicationName}_taxonomy_sync"
+        },
+        "Description": "Nightly Airtable sync of goals and languages",
+        "ServiceRole": {
+          "Fn::GetAtt": [
+            "SyncBuildRole",
+            "Arn"
+          ]
+        },
+        "TimeoutInMinutes": 30,
+        "Artifacts": {
+          "Type": "NO_ARTIFACTS"
+        },
+        "Environment": {
+          "Type": "LINUX_CONTAINER",
+          "ComputeType": "BUILD_GENERAL1_SMALL",
+          "Image": "aws/codebuild/standard:7.0",
+          "ImagePullCredentialsType": "CODEBUILD",
+          "EnvironmentVariables": [
+            {
+              "Name": "AIRTABLE_PAT",
+              "Type": "SECRETS_MANAGER",
+              "Value": {
+                "Fn::Sub": "${AirtableSecretName}:pat"
+              }
+            },
+            {
+              "Name": "AIRTABLE_BASE_ID",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "AirtableBaseId"
+              }
+            },
+            {
+              "Name": "AIRTABLE_GOALS_TABLE",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "AirtableGoalsTable"
+              }
+            },
+            {
+              "Name": "AIRTABLE_LANGUAGES_TABLE",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "AirtableLanguagesTable"
+              }
+            },
+            {
+              "Name": "DB_SECRET_ARN",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "DbSecretArn"
+              }
+            },
+            {
+              "Name": "EXPECT_HOST",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "ExpectHost"
+              }
+            },
+            {
+              "Name": "TARGET",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "Target"
+              }
+            },
+            {
+              "Name": "REPORT_BUCKET",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "ReportBucket"
+              }
+            },
+            {
+              "Name": "MAX_SHRINK_PERCENT",
+              "Type": "PLAINTEXT",
+              "Value": "5"
+            },
+            {
+              "Name": "BRANCH_NAME",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "BranchName"
+              }
+            },
+            {
+              "Name": "REPOSITORY_NAME",
+              "Type": "PLAINTEXT",
+              "Value": {
+                "Ref": "RepositoryName"
+              }
+            }
+          ]
+        },
+        "Source": {
+          "Type": "NO_SOURCE",
+          "BuildSpec": "version: 0.2\n\nphases:\n  build:\n    commands:\n      - git config --global credential.helper '!aws codecommit credential-helper $@' && git config --global credential.UseHttpPath true\n      - git clone --depth 1 --branch \"$BRANCH_NAME\" \"https://git-codecommit.us-east-1.amazonaws.com/v1/repos/$REPOSITORY_NAME\" repo\n      - cd repo && bash sserr.Setup/Buildspecs/taxonomy_sync.sh\n"
+        },
+        "LogsConfig": {
+          "CloudWatchLogs": {
+            "Status": "ENABLED"
+          }
+        },
+        "VpcConfig": {
+          "VpcId": {
+            "Ref": "VpcId"
+          },
+          "Subnets": {
+            "Ref": "SubnetIds"
+          },
+          "SecurityGroupIds": {
+            "Ref": "SecurityGroupIds"
+          }
+        }
+      }
+    },
+    "SchedulerRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "scheduler.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "StartTaxonomySync",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "codebuild:StartBuild"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "SyncBuildProject",
+                      "Arn"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "NightlySchedule": {
+      "Type": "AWS::Scheduler::Schedule",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${ApplicationName}-taxonomy-sync"
+        },
+        "Description": "Starts the taxonomy sync. Exactly one target; a second target would run the sync twice.",
+        "State": {
+          "Ref": "ScheduleState"
+        },
+        "ScheduleExpression": {
+          "Ref": "ScheduleExpression"
+        },
+        "ScheduleExpressionTimezone": {
+          "Ref": "ScheduleTimezone"
+        },
+        "FlexibleTimeWindow": {
+          "Mode": "OFF"
+        },
+        "Target": {
+          "Arn": "arn:aws:scheduler:::aws-sdk:codebuild:startBuild",
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "SchedulerRole",
+              "Arn"
+            ]
+          },
+          "Input": {
+            "Fn::Sub": "{\"ProjectName\": \"${SyncBuildProject}\"}"
+          },
+          "RetryPolicy": {
+            "MaximumRetryAttempts": 0
+          }
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "ProjectName": {
+      "Value": {
+        "Ref": "SyncBuildProject"
+      }
+    },
+    "ReportLocation": {
+      "Value": {
+        "Fn::Sub": "s3://${ReportBucket}/taxonomy-sync/${Target}/"
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Amazon.Lambda.Core" Version="3.4.0" />
+    <PackageReference Include="Amazon.Lambda.Serialization.Json" Version="3.0.0" />
+    <PackageReference Include="Amazon.Lambda.APIGatewayEvents" Version="3.0.1" />
+    <PackageReference Include="Amazon.Lambda.Serialization.SystemTextJson" Version="3.0.1" />
+    <PackageReference Include="AWSSDK.CloudSearch" Version="4.0.100.21" />
+    <PackageReference Include="AWSSDK.CloudSearchDomain" Version="4.0.100.21" />
+    <PackageReference Include="System.Linq.Dynamic.Core" Version="1.7.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\sserr.Common\sserr.Common.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="SearchProviderRequest.cs" />
+    <Compile Remove="Dynamic.cs" />
+  </ItemGroup>
+</Project>

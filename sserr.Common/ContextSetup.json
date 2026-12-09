@@ -1,0 +1,966 @@
+{
+  "Version": {
+    "Major": 0,
+    "Minor": 122 //123
+  },
+  "ObjectTypes": [
+    { // collection or episode data type
+      "Id": "07a3b058-ef50-4817-8599-04a1be5f0563",
+      "Collection": {
+        "Id": "c5e81da6-f76f-473c-aa0f-6ac0e326c416"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Disabled": true,
+          "Required": false,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Reference",
+          "Key": "distribution",
+          "Label": "Distribution",
+          "TemplateGuid": "64dbe408-b0b1-4df6-a6e5-51c2dcd2ceb3",
+          "Required": false,
+          "Hidden": true,
+          "Order": -1
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "rundown",
+          "Label": "Collection Rundown",
+          "TemplateGuid": "612f89b5-0a74-4c68-9a97-41aa785115f9",
+          "Required": false,
+          "Hidden": true,
+          "Order": -1
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "collectionType",
+          "Label": "Collection Type",
+          "Required": false,
+          "Options": [],
+          "Order": 1,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 1 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "theme",
+          "Label": "Theme",
+          "Required": false,
+          "Order": 2,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 2 }",
+          "Options": []
+        },
+        {
+          "Type": "Textbox",
+          "Key": "title",
+          "Label": "Title",
+          "Required": false,
+          "Order": 3,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 3 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "series",
+          "Label": "Series",
+          "Required": false,
+          "Options": [],
+          "Order": 4,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 4 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "productionType",
+          "Label": "Platform",
+          "Required": false,
+          "Options": [],
+          "Order": 5,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 5 }"
+        },
+        {
+          "Type": "Textarea",
+          "Key": "keywords",
+          "Label": "Keywords",
+          "Required": false,
+          "Order": 6,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 6 }"
+        },
+        {
+          "Type": "Textarea",
+          "Key": "synopsis",
+          "Label": "Synopsis",
+          "Required": false,
+          "Order": 7,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 7 }"
+        },
+        {
+          "Type": "Textarea",
+          "Key": "summary",
+          "Label": "Summary",
+          "Required": false,
+          "Order": 8,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 8 }"
+        },
+        {
+          "Type": "Textarea",
+          "Key": "notes",
+          "Label": "Notes",
+          "Required": false,
+          "Order": 9,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 9 }"
+        },
+        {
+          "Type": "EpisodeIdentity",
+          "Key": "id",
+          "Label": "SAM ID",
+          "Required": false,
+          "Disabled": true,
+          "Order": 10,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 1, \"width\": \"31%\" }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "prodStatus",
+          "Label": "Prod Status",
+          "Required": false,
+          "Options": [],
+          "Order": 11,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 2, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "season",
+          "Label": "Season",
+          "Required": false,
+          "Order": 12,
+          "TextBoxType": "Number",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 3, \"width\": \"12%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "showNumber",
+          "Label": "Episode Number",
+          "Required": false,
+          "Order": 13,
+          "TextBoxType": "Number",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 4, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "DropDown",
+          "Key": "language",
+          "Label": "Language",
+          "Required": false,
+          "Options": [],
+          "Order": 14,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 5, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "totalElapsedTime",
+          "Label": "Total Elapsed Time",
+          "Required": false,
+          "Order": 15,
+          "TextBoxType": "Text",
+          "Disabled": true,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 6, \"display\": \"flex\", \"align-self\": \"flex-start\", \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "numberOfSegments",
+          "Label": "No. of Segments",
+          "Required": false,
+          "Order": 16,
+          "TextBoxType": "Number",
+          "Disabled": true,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 6, \"display\": \"flex\", \"align-self\": \"flex-end\", \"margin-bottom\": \"20px\", \"width\": \"31%\"  }"
+        }
+      ]
+    },
+    { // audio data type
+      "Id": "6d74f165-8a2d-4243-8845-e18511eb8065",
+      "Collection": {
+        "Id": "046432d4-a473-4673-bba0-d7f90d27a945"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Disabled": true,
+          "Required": false,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "contributors",
+          "Label": "Audio Contributors",
+          "Required": false,
+          "Hidden": true,
+          "Order": 1
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "source",
+          "Label": "Audio Source",
+          "Required": false,
+          "Options": [],
+          "Order": 1,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 1 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "usage",
+          "Label": "Type",
+          "Required": false,
+          "Options": [],
+          "Order": 2,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 2 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "title",
+          "Label": "Title",
+          "Required": false,
+          "Order": 3,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 3 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "subtitle",
+          "Label": "Subtitle",
+          "Required": false,
+          "Order": 4,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 4 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "originalSeries",
+          "Label": "Original Series",
+          "Required": false,
+          "Options": [],
+          "Order": 5,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 5 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "recordingRights",
+          "Label": "Recording Rights",
+          "Required": false,
+          "Options": [],
+          "Order": 6,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 6 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "purpose",
+          "Label": "Purpose",
+          "Required": false,
+          "Options": [],
+          "Order": 7,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 7 }"
+        },
+        {
+          "Type": "Textarea",
+          "Key": "Keywords",
+          "Label": "Keywords",
+          "Required": false,
+          "Order": 8,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 8 }"
+        },
+        {
+          "Type": "Textarea",
+          "Key": "notes",
+          "Label": "Notes",
+          "Required": false,
+          "Order": 9,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 9 }"
+        },
+        {
+          "Type": "Identity",
+          "Key": "id",
+          "Label": "Audio Id",
+          "Required": false,
+          "Disabled": true,
+          "Order": 10,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 1, \"width\": \"31%\" }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "recordedTime",
+          "Label": "Recorded Time",
+          "Required": false,
+          "Order": 11,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 2, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "recordedDate",
+          "Label": "Recorded Date",
+          "Required": false,
+          "Order": 12,
+          "TextBoxType": "Date",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 3, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "copyrightDate",
+          "Label": "Copyright Date",
+          "Required": false,
+          "Order": 13,
+          "TextBoxType": "Date",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 4, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "copyrightRegNo",
+          "Label": "Copyright Reg No.",
+          "Required": false,
+          "Order": 14,
+          "TextBoxType": "Number",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 5, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "isrcCode",
+          "Label": "ISRC Code",
+          "Required": false,
+          "Order": 15,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 6, \"width\": \"31%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "pagesOfMusic",
+          "Label": "Pages Of Music",
+          "Required": false,
+          "Order": 16,
+          "TextBoxType": "Number",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 7, \"width\": \"22%\"  }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "season",
+          "Label": "Season Produced",
+          "Required": false,
+          "Order": 17,
+          "TextBoxType": "Number",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 8, \"width\": \"22%\"  }"
+        }
+      ]
+    },
+    { // video or segment data type
+      "Id": "c6dc1939-98ed-49d6-a392-ae80d35958cc",
+      "Collection": {
+        "Id": "f763d20f-ef9e-4a26-a877-8594b1687c22"
+      },
+      "InlineStyle": "display: grid; grid-template-columns: 1fr 10px 1fr",
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Disabled": true,
+          "Required": false,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Reference",
+          "Key": "goals",
+          "Label": null,
+          "Required": false,
+          "Hidden": true,
+          "TemplateGuid": "56886d1f-3d7e-4ff2-b9c8-a031db41d33a",
+          "Order": -1
+        },
+        {
+          "Type": "Reference",
+          "Key": "roles",
+          "Label": "Roles\\Participants",
+          "Required": false,
+          "Hidden": true,
+          "TemplateGuid": "28a25cdf-853f-411c-8a02-f34efae9c91b",
+          "Order": -1
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "audio",
+          "Label": "Segment Audio Assets",
+          "TemplateGuid": "c396a1c9-3a64-49e4-bb46-7723b0ddac21",
+          "Required": false,
+          "Hidden": true,
+          "Order": -1
+        },
+        {
+          "Type": "TextBox",
+          "Key": "prodNo",
+          "Label": "Prod No",
+          "Disabled": true,
+          "Required": false,
+          "Order": 0,
+          "InlineStyle": "{ \"display\": \"none\" }"
+        },
+        {
+          "Type": "DropDown",
+          "Key": "series",
+          "Label": "Series",
+          "Required": false,
+          "OptionSetId": "a53f614a-5b64-47b6-8b2b-d7e08238fdd2",
+          "Options": [],
+          "Order": 1,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 1 }"
+        },
+        {
+          "Type": "TextBox",
+          "Key": "title",
+          "Label": "Segment Title",
+          "Required": false,
+          "Order": 2,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 2 }"
+        },
+        {
+          "Type": "DropDown",
+          "Key": "segmentType",
+          "Label": "Segment Type",
+          "Required": false,
+          "OptionSetId": "f9bc9930-a5ee-4cd7-8a30-1405c4d41773",
+          "Options": [],
+          "Order": 3,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 3 }"
+        },
+        {
+          "Type": "Dropdown",
+          "Key": "writer",
+          "Label": "Writer",
+          "Required": false,
+          "Order": 4,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 4 }",
+          "Options": []
+        },
+        {
+          "Type": "TextArea",
+          "Key": "keywords",
+          "Label": "Keywords",
+          "Required": false,
+          "Order": 5,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 5 }"
+        },
+        {
+          "Type": "TextArea",
+          "Key": "synopsis",
+          "Label": "Synopsis",
+          "Required": false,
+          "Order": 6,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 6 }"
+        },
+        {
+          "Type": "TextArea",
+          "Key": "summary",
+          "Label": "Summary",
+          "Required": false,
+          "Order": 7,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 7 }"
+        },
+        {
+          "Type": "TextArea",
+          "Key": "notes",
+          "Label": "Notes",
+          "Required": false,
+          "Order": 8,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 8 }"
+        },
+        {
+          "Type": "TextBox",
+          "Key": "season",
+          "Label": "Season",
+          "Required": false,
+          "Order": 9,
+          "TextBoxType": "Number",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 1, \"width\": \"15%\" }"
+        },
+        {
+          "Type": "SegmentIdentity",
+          "Key": "id",
+          "Label": "Segment No",
+          "Disabled": true,
+          "Required": false,
+          "Order": 10,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 2, \"width\": \"20%\" }"
+        },
+        {
+          "Type": "TextBox",
+          "Key": "prodDate",
+          "Label": "Prod Date",
+          "Required": false,
+          "Order": 11,
+          "TextBoxType": "Date",
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 3, \"width\": \"31%\" }"
+        },
+        {
+          "Type": "DropDown",
+          "Key": "status",
+          "Label": "Status",
+          "Required": false,
+          "OptionSetId": "f8e243c2-5c5d-4729-b991-2d9870814214",
+          "Options": [],
+          "Order": 12,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 4, \"width\": \"31%\" }"
+        },
+        {
+          "Type": "DropDown",
+          "Key": "language",
+          "Label": "Language",
+          "Required": false,
+          "OptionSetId": "0a3cb3ef-0cd8-4d5a-9d39-69d160734350",
+          "Options": [],
+          "Order": 13,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 5, \"display\": \"flex\", \"align-self\": \"flex-start\", \"width\": \"31%\" }"
+        },
+        {
+          "Type": "TextBox",
+          "Key": "elapsedTime",
+          "Label": "Elapsed Time",
+          "Required": false,
+          "Order": 14,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 5, \"display\": \"flex\", \"align-self\": \"flex-end\", \"margin-bottom\": \"20px\", \"width\": \"31%\" }"
+        },
+        {
+          "Type": "Radio",
+          "Key": "hasMusic",
+          "Label": "Music",
+          "Required": false,
+          "Order": 15,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 6, \"display\": \"flex\", \"align-self\": \"flex-start\" }"
+        },
+        {
+          "Type": "Radio",
+          "Key": "hasSong",
+          "Label": "Song",
+          "Required": false,
+          "Order": 16,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 6, \"display\": \"flex\", \"align-self\": \"center\" }"
+        },
+        {
+          "Type": "Radio",
+          "Key": "hasHomeVideo",
+          "Label": "Home Video",
+          "Required": false,
+          "Order": 17,
+          "InlineStyle": "{ \"grid-column\": 3, \"grid-row\": 6, \"display\": \"flex\", \"align-self\": \"flex-end\" }"
+        },
+        {
+          "Type": "TextBox",
+          "Key": "usageCount",
+          "Label": "Usage",
+          "Required": false,
+          "Order": 18,
+          "TextBoxType": "Number",
+          "Disabled": true,
+          "InlineStyle": "{ \"display\": \"none\" }"
+        },
+        {
+          "Type": "TextBox",
+          "Key": "seasonCount",
+          "Label": "Season Count",
+          "Required": false,
+          "Order": 19,
+          "TextBoxType": "Number",
+          "Disabled": true,
+          "InlineStyle": "{ \"display\": \"none\" }"
+        }
+      ]
+    },
+    { // participant data type
+      "Id": "6d569cba-0cea-4d6d-8462-be84a41a12ef",
+      "Collection": {
+        "Id": "e87b67b7-c146-42ea-9c64-4c0ae7740e7f"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Identity",
+          "Key": "id",
+          "Label": "Participant Id",
+          "Required": false,
+          "Disabled": true,
+          "Order": 1,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 1 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "lastName",
+          "Label": "Last Name",
+          "Required": false,
+          "Disabled": true,
+          "Order": 2,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 2 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "firstName",
+          "Label": "First Name",
+          "Required": false,
+          "Disabled": true,
+          "Order": 3,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 3 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "middleInitial",
+          "Label": "Middle Initial",
+          "Required": false,
+          "Disabled": true,
+          "Order": 4,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 4 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "fullName",
+          "Label": "Fullname",
+          "Required": false,
+          "Order": 5,
+          "Disabled": true,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 5 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "residualPay",
+          "Label": "Residual Pay",
+          "Required": false,
+          "Order": 6,
+          "Disabled": false,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 6 }"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "comments",
+          "Label": "Comments",
+          "Required": false,
+          "Order": 6,
+          "Disabled": false,
+          "InlineStyle": "{ \"grid-column\": 1, \"grid-row\": 7 }"
+        }
+      ]
+    },
+    { // goal data type
+      "Id": "56886d1f-3d7e-4ff2-b9c8-a031db41d33a",
+      "Collection": {
+        "Id": "f815314e-6302-4486-8117-7473e3bedc3c"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "MultiSelect",
+          "Key": "taxonomyGoals",
+          "Label": "Primary Goals",
+          "Required": false,
+          "OptionSetId": "8b99c6d4-10bb-45ba-a6ee-d4515cdba4a7",
+          "Options": [],
+          "Order": 1,
+          "InlineStyle": "{ \"grid-column\": \"1 / 4\", \"grid-row\": \"1 / auto\" }"
+        },
+        {
+          // Kept read-only for audit. The taxonomy set above is the only writable goals control.
+          "Type": "MultiSelect",
+          "Key": "goals",
+          "Label": "Primary (Previously Tagged)",
+          "Required": false,
+          "Disabled": true,
+          "Options": [],
+          "Order": 10,
+          "InlineStyle": "{ \"grid-column\": \"1 / 4\", \"grid-row\": \"2 / auto\" }"
+        },
+        {
+          "Type": "MultiSelect",
+          "Key": "secondaryGoals",
+          "Label": "Secondary (Previously Tagged)",
+          "Required": false,
+          "Disabled": true,
+          "Options": [],
+          "Order": 11,
+          "InlineStyle": "{ \"grid-column\": \"1 / 4\", \"grid-row\": \"3 / auto\" }"
+        }
+      ]
+    },
+    { // audio container data type
+      "Id": "092363ab-efcd-4c09-a30a-619ba52ac72c",
+      "Collection": {
+        "Id": "c396a1c9-3a64-49e4-bb46-7723b0ddac21"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Identity",
+          "Key": "id",
+          "Label": "Id",
+          "Required": false,
+          "Hidden": true,
+          "Order": -1
+        },
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Reference",
+          "Key": "audio",
+          "Label": "Audio",
+          "Required": false,
+          "Hidden": false,
+          "TemplateGuid": "6d74f165-8a2d-4243-8845-e18511eb8065",
+          "Order": -1
+        },
+        {
+          "Type": "Textbox",
+          "Key": "sequence",
+          "Label": "Seq. #",
+          "Required": false,
+          "Order": 1,
+          "TextBoxType": "Number"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "elapsedTime",
+          "Label": "Elapsed Time",
+          "Required": false,
+          "Order": 2
+        }
+      ]
+    },
+    { // video or segment container data type
+      "Id": "d8444ed8-bcdc-4f48-a664-bd513030e323",
+      "Collection": {
+        "Id": "612f89b5-0a74-4c68-9a97-41aa785115f9"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Identity",
+          "Key": "id",
+          "Label": "Id",
+          "Required": false,
+          "Hidden": true,
+          "Order": -1
+        },
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Reference",
+          "Key": "video",
+          "Label": "Video",
+          "Required": false,
+          "Hidden": false,
+          "TemplateGuId": "c6dc1939-98ed-49d6-a392-ae80d35958cc",
+          "Order": -1
+        },
+        {
+          "Type": "Textbox",
+          "Key": "sequence",
+          "Label": "Seq. #",
+          "Required": false,
+          "Order": 1,
+          "TextBoxType": "Number"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "elapsedTime",
+          "Label": "Elapsed Time",
+          "Required": false,
+          "Order": 2
+        }
+      ]
+    },
+    { // distribution data type
+      "Id": "64dbe408-b0b1-4df6-a6e5-51c2dcd2ceb3",
+      "Collection": {
+        "Id": "c922406c-b624-400d-baa6-fec3ac9f54f8"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "digital",
+          "Label": "Digitial Distribution",
+          "TemplateGuid": "612f89b5-0a74-4c68-9a97-41aa785115f9",
+          "Required": false,
+          "Order": 1
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "airDates",
+          "Label": "Air Dates",
+          "TemplateGuid": "612f89b5-0a74-4c68-9a97-41aa785115f9",
+          "Required": false,
+          "Order": 2
+        }
+      ]
+    },
+    { // role data type
+      "Id": "28a25cdf-853f-411c-8a02-f34efae9c91b",
+      "Collection": {
+        "Id": "09c74b86-8152-4c58-8487-6d503e4cd05e"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "keyCharacters",
+          "Label": "Key Characters",
+          "TemplateGuid": "a4e4cbd0-3c4e-48ea-b810-f952312fc512",
+          "Required": false,
+          "Order": 1
+        },
+        {
+          "Type": "CollectionReference",
+          "Key": "roles",
+          "Label": "Additional Roles & Participants",
+          "TemplateGuid": "a4e4cbd0-3c4e-48ea-b810-f952312fc512",
+          "Required": false,
+          "Order": 2
+        }
+      ]
+    },
+    { // participant container data type
+      "Id": "b04e53a8-a810-44dd-819c-60d7ffd49873",
+      "Collection": {
+        "Id": "a4e4cbd0-3c4e-48ea-b810-f952312fc512"
+      },
+      "FieldTypes": [
+        {
+          "Type": "Textbox",
+          "Key": "lastModified",
+          "Label": "Last Modified",
+          "Required": false,
+          "Disabled": true,
+          "Hidden": true,
+          "Order": -1,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Reference",
+          "Key": "participant",
+          "Label": "Participant Container",
+          "Required": false,
+          "Hidden": false,
+          "TemplateGuid": "6d569cba-0cea-4d6d-8462-be84a41a12ef",
+          "Order": -1
+        },
+        {
+          "Type": "Textbox",
+          "Key": "performanceDate",
+          "Label": "Performance Date",
+          "Required": false,
+          "Order": 2,
+          "TextBoxType": "Date"
+        },
+        {
+          "Type": "Textbox",
+          "Key": "character",
+          "Label": "Role",
+          "Required": false,
+          "Order": 1
+        },
+        {
+          "Type": "Textbox",
+          "Key": "function",
+          "Label": "Function",
+          "Required": false,
+          "Order": 5
+        },
+        {
+          "Type": "Textbox",
+          "Key": "paycode",
+          "Label": "Pay Code",
+          "Required": false,
+          "Order": 5
+        },
+        {
+          "Type": "Textbox",
+          "Key": "particpantType",
+          "Label": "Participant Type",
+          "Required": false,
+          "Order": 3
+        },
+        {
+          "Type": "Textbox",
+          "Key": "performanceROB",
+          "Label": "Performance ROB",
+          "Required": false,
+          "Order": 4
+        },
+        {
+          "Type": "Textbox",
+          "Key": "performanceClass",
+          "Label": "Performance Class",
+          "Required": false,
+          "Order": 5
+        }
+
+      ]
+    }
+  ],
+  "RuleSets": [
+
+  ],
+  "DataObjects": [
+
+  ],
+  "Collections": [
+
+  ]
+}

@@ -1,0 +1,2 @@
+DROP DATABASE sserr_dev;
+CREATE DATABASE IF NOT EXISTS sserr_dev;

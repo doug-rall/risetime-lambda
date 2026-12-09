@@ -1,0 +1,13 @@
+﻿{
+  "InputFilename": "",
+  "OutputFilename": "",
+  "SourceKVPMappings": [
+    {
+      "OptionSetId": "f9bc9930-a5ee-4cd7-8a30-1405c4d41773",
+      "SourceFilename": "",
+      "DataMappingAction": "Replace",
+      "KeyColumn": 0,
+      "ValueColumn": 1
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+version: 0.2
+
+# Bootstrap for the nightly Airtable taxonomy sync (Templates/taxonomy_sync.json carries the same commands inline).
+# The project has no CodeBuild source; it clones the deployed branch itself so the sync always runs the deployed code,
+# then hands over to taxonomy_sync.sh, which holds the actual logic and documents the environment variables.
+# Needs BRANCH_NAME and REPOSITORY_NAME in the environment.
+
+phases:
+  build:
+    commands:
+      - git config --global credential.helper '!aws codecommit credential-helper $@' && git config --global credential.UseHttpPath true
+      - git clone --depth 1 --branch "$BRANCH_NAME" "https://git-codecommit.us-east-1.amazonaws.com/v1/repos/$REPOSITORY_NAME" repo
+      - cd repo && bash sserr.Setup/Buildspecs/taxonomy_sync.sh
